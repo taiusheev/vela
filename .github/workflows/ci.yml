@@ -48,6 +48,36 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  windows:
+    name: windows · setup · lint · typecheck · test
+    # Most of the team develops on Windows (infra/windows-setup.md). The same checks as `check`,
+    # on a Windows runner set up the way that guide says, so a change that only works on macOS or
+    # Linux fails here before it merges. `check:setup` proves the guide's Git settings give real
+    # skill links and LF files.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Git settings from infra/windows-setup.md
+        run: |
+          git config --global core.symlinks true
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:setup
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Build the demo the way open-demo.cmd does
+        run: pnpm demo -- --here --build-only
+
   silence-drill:
     name: silence drill
     # The drill is part of `pnpm test` on every push; this run is the nightly proof that the light

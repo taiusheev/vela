@@ -1,3 +1,7 @@
 * text=auto eol=lf
 *.png binary
 *.ttf binary
+# Windows scripts need Windows line endings to run; the repository still stores them with LF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

@@ -15,7 +15,9 @@
     "typecheck": "turbo run typecheck",
     "test": "node --test infra/site-domain/worker.test.mjs infra/dependencies/compatibility.test.mjs && turbo run test --concurrency=3",
     "db:generate": "pnpm --filter @vela/db generate",
-    "dev": "pnpm --filter @vela/worker dev"
+    "dev": "pnpm --filter @vela/worker dev",
+    "check:setup": "node tools/check-setup.mjs",
+    "demo": "node tools/demo.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

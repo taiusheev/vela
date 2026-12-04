@@ -11,11 +11,14 @@
       "packages/**",
       "scripts/**",
       "evals/**",
+      "tools/check-setup.mjs",
+      "tools/demo.mjs",
       "*.json",
       "!**/node_modules",
       "!**/.wrangler",
       "!**/.turbo",
       "!**/dist",
+      "!**/dist-demo",
       "!packages/db/migrations/meta"
     ]
   },
@@ -69,6 +72,8 @@
         "apps/app/modules/vela-opus/app.plugin.js",
         "**/testing.ts",
         "**/scripts/**",
+        "tools/check-setup.mjs",
+        "tools/demo.mjs",
         "scripts/**",
         "packages/db/src/migrate.ts",
         "packages/ai/evals/**"

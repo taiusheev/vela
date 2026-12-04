@@ -3,6 +3,10 @@
 # what Expo documents for pnpm monorepos.
 nodeLinker: hoisted
 
+# Package scripts run in pnpm's built-in shell instead of the system one, so `FOO=bar command`,
+# `&&` and empty assignments work the same in Windows PowerShell and cmd as in macOS zsh.
+shellEmulator: true
+
 packages:
   - apps/*
   - packages/*
