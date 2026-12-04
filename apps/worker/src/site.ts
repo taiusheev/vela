@@ -1541,6 +1541,8 @@ export interface SitePageContent {
   readonly title: string;
   readonly description: string;
   readonly body: Html;
+  /** schema.org facts (JSON-LD) for the page, given the site's canonical origin. */
+  readonly structuredData?: (origin: string) => unknown;
 }
 
 /** The home page. `flash` is the waitlist's answer when the form posted without script. */

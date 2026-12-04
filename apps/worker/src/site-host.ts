@@ -19,6 +19,7 @@ export const PUBLIC_SITE_PATHS: ReadonlySet<string> = new Set([
   "/privacy",
   "/privacy/zh-TW",
   "/robots.txt",
+  "/llms.txt",
   "/.well-known/security.txt",
   ...SITE_LANGS.map((lang) => SITE_PATHS[lang].privacy),
   "/sitemap.xml",
@@ -87,6 +88,40 @@ export function sitemapXml(origin: string): string {
     }),
   );
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${pages.join("")}</urlset>\n`;
+}
+
+/**
+ * llms.txt (llmstxt.org): a short, plain summary of Vela for AI answer engines (ChatGPT search,
+ * Perplexity, Claude, Gemini), so they describe Vela in its own words and link the right pages.
+ * Only what the website itself says.
+ */
+export function llmsTxt(origin: string): string {
+  return `# Vela
+
+> Vela is a daily check-in app for families with an aging parent. Every morning it sends the parent a friendly hello in a messenger they already use, like LINE. The adult child sees the reply in the Vela app. If the morning stays quiet, Vela Light asks the parent once how they are, and then lets the family know. The parent does not need to install anything.
+
+Vela is made in Taipei, Taiwan, and works in English and Traditional Chinese (繁體中文). It is in a small pilot; families can join the waitlist on the website.
+
+Key facts:
+
+- Who it is for: adult children who want a steady daily connection with an aging parent, especially when busy days or distance get in the way.
+- How it works: (1) Vela sends the morning hello, so the connection happens even on days you forget. (2) The parent answers with a tap, words or voice. (3) If the morning stays quiet, Vela Light asks once, about an hour after the parent usually answers; if they tap "Not okay" or stay quiet, the family hears before lunch.
+- Beyond the check-in: come back to family messages, stories and moments, and a weekly read to catch up at your own pace. Finding memories in conversations, and everyday support suggestions, are still in development; Vela gives no personalised health advice.
+- What Vela is not: not an emergency or medical service. A reply is not proof that someone is awake, safe or healthy, and Vela does not replace emergency services or professional care.
+- Choice: taking part is a choice, and families stay in control.
+- Contact: support@vela-light.com
+
+## Pages
+
+- [Vela home (English)](${origin}/): what Vela is, how a morning works, questions and answers, waitlist
+- [Vela 首頁（繁體中文）](${origin}/zh-TW): 每天早上問候爸媽，再忙也不斷線
+- [How Vela is doing](${origin}/how-vela-is-doing): monthly figures on how useful Vela Light notices were
+- [Website privacy](${origin}/website-privacy): what the website collects
+
+## Optional
+
+- [Pilot privacy notice](${origin}/privacy): the full privacy notice for families in the pilot
+`;
 }
 
 /** Whether a form's `Origin` is this address or the website's own. */
