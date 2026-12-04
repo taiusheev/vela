@@ -37,7 +37,7 @@ Each morning the parent receives one ask from a person in the family (a question
 
 ## Working on the code
 
-Requirements: Node 24 or later and pnpm 11.
+Requirements: Node 24 or later and pnpm 11. On Windows, follow [`infra/windows-setup.md`](infra/windows-setup.md) first (symlinks, long paths, Android emulator). `pnpm check:setup` checks any machine and says what to fix. `pnpm demo` (on Windows, double-click `open-demo.cmd`) opens the newest version's example family in the browser.
 
 ```bash
 pnpm install

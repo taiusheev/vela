@@ -8,6 +8,7 @@ node_modules/
 .turbo/
 .wrangler/
 dist/
+dist-demo/
 coverage/
 *.tsbuildinfo
 .dev.vars
