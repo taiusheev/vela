@@ -43,9 +43,11 @@ test("Apple target asset discovery and fingerprint ignore rules retain their API
   await mkdir(path.join(directory, "targets", "lamp"), { recursive: true });
   await writeFile(path.join(directory, "targets", "lamp", "expo-target.config.js"), "module.exports = {};");
   const glob = fromPackage("@bacons/apple-targets")("glob");
-  assert.deepEqual(glob.globSync("targets/*/expo-target.config.@(json|js)", { cwd: directory }), [
-    "targets/lamp/expo-target.config.js",
-  ]);
+  // glob answers with the system's separator; Windows writes targets\\lamp\\….
+  const found = glob
+    .globSync("targets/*/expo-target.config.@(json|js)", { cwd: directory })
+    .map((file) => file.split(path.sep).join("/"));
+  assert.deepEqual(found, ["targets/lamp/expo-target.config.js"]);
   const { isIgnoredPath } = require("@expo/fingerprint/build/utils/Path.js");
   assert.equal(isIgnoredPath("images/private/photo.jpg", ["**/private/**"]), true);
   assert.equal(isIgnoredPath("images/lamp.png", ["**/private/**"]), false);
