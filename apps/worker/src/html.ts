@@ -179,6 +179,14 @@ export const SITE_SECURITY_HEADERS: Readonly<Record<string, string>> = {
     "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()",
 };
 
+/** JSON safe inside a <script> element: no `<` can close it early. */
+function jsonForScript(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
 /** A page of the public website, in its language, with its social preview and alternate language. */
 export function sitePage(
   page: {
@@ -188,10 +196,14 @@ export function sitePage(
     readonly body: Html;
     readonly path: string;
     readonly alternates: readonly { readonly lang: string; readonly path: string }[];
+    /** schema.org facts about the page (JSON-LD), for search engines and AI answer engines. */
+    readonly structuredData?: unknown;
   },
   options: { readonly indexable: boolean; readonly origin: string; readonly status?: number },
 ): Response {
   const url = (path: string) => `${options.origin}${path}`;
+  const fallback = page.alternates.find((a) => a.lang === "en");
+  const locale = (lang: string) => (lang === "zh-TW" ? "zh_TW" : "en_US");
   const document = html`<!doctype html>
 <html lang="${page.lang}">
 <head>
@@ -204,13 +216,30 @@ ${options.indexable ? null : raw('<meta name="robots" content="noindex, nofollow
 ${page.alternates.map(
   (a) => html`<link rel="alternate" hreflang="${a.lang}" href="${url(a.path)}">
 `,
-)}<meta property="og:type" content="website">
-<meta property="og:title" content="${page.title}">
+)}${
+  fallback === undefined
+    ? null
+    : html`<link rel="alternate" hreflang="x-default" href="${url(fallback.path)}">
+`
+}<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vela">
+<meta property="og:locale" content="${locale(page.lang)}">
+${page.alternates
+  .filter((a) => a.lang !== page.lang)
+  .map(
+    (a) => html`<meta property="og:locale:alternate" content="${locale(a.lang)}">
+`,
+  )}<meta property="og:title" content="${page.title}">
 <meta property="og:description" content="${page.description}">
 <meta property="og:url" content="${url(page.path)}">
 <meta property="og:image" content="${url("/site/img/open-graph.png")}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vela">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="/site/favicon.svg">
+<meta name="twitter:title" content="${page.title}">
+<meta name="twitter:description" content="${page.description}">
+${page.structuredData === undefined ? null : raw(`<script type="application/ld+json">${jsonForScript(page.structuredData)}</script>\n`)}<link rel="icon" type="image/svg+xml" href="/site/favicon.svg">
 <link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
 <link rel="preload" href="/site/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site/site.css">

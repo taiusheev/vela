@@ -94,4 +94,63 @@ describe("the website's own address", () => {
     expect(map).toContain("<loc>https://vela-light.com/zh-TW/how-vela-is-doing</loc>");
     expect(map.match(/<url>/g)).toHaveLength(6);
   });
+
+  // Search and AI answer engines: facts that match the page, every language, and a plain summary.
+  it.each([
+    ["en", "https://vela-light.com/", "What is Vela?"],
+    ["zh-TW", "https://vela-light.com/zh-TW", "Vela 是什麼？"],
+  ])(
+    "describes Vela to search engines in %s, matching what the page shows",
+    async (lang, url, first) => {
+      const { response } = await send(url);
+      const body = await response.text();
+
+      expect(body).toContain(
+        '<link rel="alternate" hreflang="x-default" href="https://vela-light.com/">',
+      );
+      expect(body).toContain(
+        `<meta property="og:locale" content="${lang === "en" ? "en_US" : "zh_TW"}">`,
+      );
+      const block = body.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1];
+      expect(block).toBeDefined();
+      const facts = JSON.parse(block ?? "{}") as {
+        "@graph": {
+          "@type": string;
+          mainEntity?: { name: string; acceptedAnswer: { text: string } }[];
+        }[];
+      };
+      const types = facts["@graph"].map((node) => node["@type"]);
+      expect(types).toEqual([
+        "Organization",
+        "WebSite",
+        "SoftwareApplication",
+        "WebPage",
+        "FAQPage",
+      ]);
+      const faq = facts["@graph"].find((node) => node["@type"] === "FAQPage")?.mainEntity ?? [];
+      expect(faq[0]?.name).toBe(first);
+      // Every question in the facts is one a visitor can read on the page.
+      for (const question of faq) expect(body).toContain(`<summary>${question.name}</summary>`);
+    },
+  );
+
+  it("serves llms.txt on the site's address, in plain words, with its own links", async () => {
+    const { response } = await send("https://vela-light.com/llms.txt");
+    const text = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expect(text.startsWith("# Vela\n")).toBe(true);
+    expect(text).toContain("](https://vela-light.com/zh-TW)");
+    expect(text).not.toMatch(
+      /monitor|check(s|ed|ing)? (in )?on|tracking|tracked|keep an eye|surveil/i,
+    );
+    expect(text).not.toMatch(/監控|監視|追蹤|定位/);
+  });
+
+  it("keeps llms.txt off addresses search engines should not read", async () => {
+    const { response } = await send("https://vela.vela-light-staging.workers.dev/llms.txt");
+
+    expect(response.status).toBe(404);
+  });
 });

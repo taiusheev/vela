@@ -5,9 +5,9 @@ import { LEGAL_LABELS, LEGAL_ORIGIN, LEGAL_PAGES, legalPath } from "./site-legal
 
 const COPY = {
   en: {
-    title: "Vela — A little light. A lot less worry.",
+    title: "Vela · Daily check-ins with your aging parent, even on busy days",
     description:
-      "For busy adult children and aging parents. Vela keeps the morning check-in going, even when you forget. See replies and keep family moments close.",
+      "Vela sends your aging parent a morning hello in a messenger they already use, like LINE. You see their reply, and if the morning stays quiet, the family hears.",
     skip: "Skip to content",
     how: "How it works",
     beyond: "Beyond the check-in",
@@ -124,6 +124,11 @@ const COPY = {
     faqLabel: "A FEW THINGS YOU MIGHT WONDER",
     faqs: [
       {
+        question: "What is Vela?",
+        answer:
+          "Vela is a daily check-in app for families with an aging parent. Every morning it sends your parent a friendly hello in a messenger they already use, like LINE. You see the reply in the Vela app. If the morning stays quiet, Vela Light asks once, and then lets the family know.",
+      },
+      {
         question: "Is Vela for me?",
         answer:
           "Vela is for adult children who want a more consistent connection with an aging parent, especially when busy days or distance get in the way.",
@@ -168,9 +173,9 @@ const COPY = {
     rateLimited: "Please wait a moment and try again.",
   },
   "zh-TW": {
-    title: "Vela — 一點微光，多一點安心。",
+    title: "Vela｜每天早上問候爸媽，再忙也不斷線",
     description:
-      "給生活忙碌的你，也給年歲漸長的爸媽。就算忘了傳訊息，Vela 也會接續早晨的問候，讓你看見回覆、適時聯絡，記住家人的日常。",
+      "Vela 每天早上在 LINE 等爸媽熟悉的通訊軟體裡問候他們，讓你看見回覆；早上若一直沒有回音，家人也會知道。爸媽不用另外安裝 App。",
     skip: "跳至主要內容",
     how: "如何使用",
     beyond: "不只一句早安",
@@ -276,6 +281,11 @@ const COPY = {
     faqLabel: "你可能想問的幾件事。",
     faqs: [
       {
+        question: "Vela 是什麼？",
+        answer:
+          "Vela 是為家有年長爸媽的家庭設計的每日問候 App。每天早上，Vela 會在爸媽熟悉的通訊軟體（例如 LINE）裡向他們問好，你在 Vela App 就能看到回覆。如果早上一直沒有回音，Vela Light 會先關心一次，再讓家人知道。",
+      },
+      {
         question: "Vela 適合我嗎？",
         answer:
           "如果你想和年歲漸長的爸媽保持更穩定的日常連結，卻常被忙碌或距離打斷，Vela 就是為這樣的家庭而做的。",
@@ -335,6 +345,69 @@ function demoData(lang: SiteLang): Html {
   return { markup: `<script type="application/json" id="vela-demo">${json}</script>` };
 }
 
+/**
+ * What the home page says about Vela, as schema.org facts (JSON-LD) for search engines and AI
+ * answer engines. Only what the page itself shows: the same title, description and questions.
+ */
+export function homeFacts(lang: SiteLang, origin: string) {
+  const c = COPY[lang];
+  const home = `${origin}${lang === "en" ? "/" : "/zh-TW"}`;
+  const organization = {
+    "@type": "Organization",
+    "@id": `${origin}/#organization`,
+    name: "Vela",
+    alternateName: "Vela Light",
+    url: `${origin}/`,
+    logo: `${origin}/site/apple-touch-icon.png`,
+    email: "support@vela-light.com",
+  };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organization,
+      {
+        "@type": "WebSite",
+        "@id": `${origin}/#website`,
+        name: "Vela",
+        url: `${origin}/`,
+        inLanguage: ["en", "zh-TW"],
+        publisher: { "@id": `${origin}/#organization` },
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${origin}/#app`,
+        name: "Vela",
+        applicationCategory: "LifestyleApplication",
+        operatingSystem: "iOS",
+        description: c.faqs[0].answer,
+        url: home,
+        publisher: { "@id": `${origin}/#organization` },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${home}#webpage`,
+        url: home,
+        name: c.title,
+        description: c.description,
+        inLanguage: lang,
+        isPartOf: { "@id": `${origin}/#website` },
+        about: { "@id": `${origin}/#app` },
+        primaryImageOfPage: `${origin}/site/img/open-graph.png`,
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${home}#faq`,
+        inLanguage: lang,
+        mainEntity: c.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      },
+    ],
+  };
+}
+
 /** Both forms retain ordinary POST navigation when JavaScript is unavailable. */
 function form(lang: SiteLang, id: string, flash: WaitlistFlash = null): Html {
   const c = COPY[lang];
@@ -361,6 +434,7 @@ export function approvedHome(lang: SiteLang, flash: WaitlistFlash): SitePageCont
   return {
     title: c.title,
     description: c.description,
+    structuredData: (origin) => homeFacts(lang, origin),
     body: html`<div class="approved-home afterglow"><a class="skip-link" href="#main">${c.skip}</a>
 <header class="wrap nav"><a href="${home}" aria-label="Vela"><img class="logo white" src="/site/img/vela-logo-white.svg" width="110" height="42" alt="Vela"></a><nav class="nav-links" aria-label="${c.how}"><a href="#how">${c.how}</a><a href="#more">${c.beyond}</a><a class="language-link" href="${otherHome}" hreflang="${otherLang}" lang="${otherLang}">${otherLabel}</a><a class="nav-join" href="#join" data-waitlist aria-haspopup="dialog" aria-controls="waitlist-dialog">${c.join} ↗</a></nav></header>
 <main id="main">

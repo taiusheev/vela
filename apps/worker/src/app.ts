@@ -30,7 +30,7 @@ import { createLogger } from "./deps.ts";
 import type { PilotEnv } from "./env.ts";
 import { FACE_PATH_PREFIX, openFace } from "./face-route.ts";
 import { readHealth } from "./heartbeat.ts";
-import { type Html, noticePage, sitePage } from "./html.ts";
+import { noticePage, sitePage } from "./html.ts";
 import { MEDIA_PATH_PREFIX, openMedia } from "./media-route.ts";
 import { NOTICE_LANGS, NOTICE_PATHS } from "./notices.ts";
 import { requestFailed } from "./request-errors.ts";
@@ -38,6 +38,7 @@ import type { PilotRuntime } from "./runtime.ts";
 import {
   SITE_LANGS,
   SITE_PATHS,
+  type SitePageContent,
   siteHome,
   siteLegal,
   sitePrecision,
@@ -48,6 +49,7 @@ import {
 import { siteAnalyticsApp } from "./site-analytics.ts";
 import {
   canonicalOrigin,
+  llmsTxt,
   robotsTxt,
   sameSiteOrigin,
   securityTxt,
@@ -373,20 +375,22 @@ export function createApp(runtime: PilotRuntime): Hono<PilotAppEnv> {
     const render = (
       c: Context<PilotAppEnv>,
       page: "home" | "precision" | "privacy",
-      content: { title: string; description: string; body: Html },
-    ) =>
-      sitePage(
+      content: SitePageContent,
+    ) => {
+      const origin = canonicalOrigin(c.env, new URL(c.req.url));
+      return sitePage(
         {
           lang,
-          ...content,
+          title: content.title,
+          description: content.description,
+          body: content.body,
+          structuredData: content.structuredData?.(origin),
           path: SITE_PATHS[lang][page],
           alternates: SITE_LANGS.map((other) => ({ lang: other, path: SITE_PATHS[other][page] })),
         },
-        {
-          indexable: siteIndexable(c.env, new URL(c.req.url)),
-          origin: canonicalOrigin(c.env, new URL(c.req.url)),
-        },
+        { indexable: siteIndexable(c.env, new URL(c.req.url)), origin },
       );
+    };
 
     for (const page of LEGAL_PAGES) {
       app.get(legalPath(lang, page), (c) =>
@@ -448,6 +452,16 @@ export function createApp(runtime: PilotRuntime): Hono<PilotAppEnv> {
   app.get("/robots.txt", (c) => {
     const url = new URL(c.req.url);
     return c.text(robotsTxt(siteIndexable(c.env, url), canonicalOrigin(c.env, url)), 200, {
+      "cache-control": "public, max-age=3600",
+    });
+  });
+
+  /** A plain summary of Vela for AI answer engines (llmstxt.org), only where the site is indexed. */
+  app.get("/llms.txt", (c) => {
+    const url = new URL(c.req.url);
+    if (!siteIndexable(c.env, url)) return c.text("not found", 404);
+    return c.text(llmsTxt(canonicalOrigin(c.env, url)), 200, {
+      "content-type": "text/plain; charset=utf-8",
       "cache-control": "public, max-age=3600",
     });
   });
