@@ -151,6 +151,28 @@ adb reverse tcp:8787 tcp:8787
 `adb` comes with Android Studio (`$env:ANDROID_HOME\platform-tools`, or
 `winget install --id Google.PlatformTools`).
 
+### Clerk: you don't need to join Vela's Clerk account
+
+Sign-in uses Clerk. Most of the local setup needs nothing from Clerk's dashboard:
+
+| What you run | What it needs from Clerk |
+| --- | --- |
+| `pnpm demo`, `e2e:serve` (example family) | nothing |
+| the app signing in | the publishable key (`pk_test_…`). It is public and already in `apps/app/eas.json`; copy it into `apps/app/.env.local` |
+| `api:dev` serving reads | the Frontend API URL. Put `CLERK_ISSUER=https://ideal-vulture-9262.clerk.accounts.dev` in `apps/worker/.env.local` (the same value is in `wrangler.jsonc`) |
+| `api:dev` serving writes (asking, replying, onboarding) | a development secret key (`sk_test_…`) as `CLERK_SECRET_KEY` in `apps/worker/.env.local` |
+
+Only the last row needs a secret. Don't ask for the shared one: staging uses the same Clerk
+development instance, so its secret key can read and change every staging account. Make your own
+free Clerk application instead (clerk.com, sign up, create an application with **Email address**
+on) and put its three values in place of the shared ones: its `pk_test_…` in
+`apps/app/.env.local`, its Frontend API URL as `CLERK_ISSUER` and its `sk_test_…` as
+`CLERK_SECRET_KEY` in `apps/worker/.env.local`. `api:dev` accepts any `*.clerk.accounts.dev`
+instance and refuses anything else, so it cannot reach staging or production. Its start-up line
+says whether it serves writes. For `pnpm dev` (`wrangler dev`) put the same `CLERK_ISSUER` and
+`CLERK_SECRET_KEY` in `apps/worker/.dev.vars`, which takes precedence over `wrangler.jsonc`.
+Then follow infra/README.md, section 9a, steps 7 and 8 (seed a family, bot check on sign-up).
+
 ## 6. Tests that need extra tools
 
 **Maestro app flows** (`apps/app/.maestro`). Maestro needs Java 21:
