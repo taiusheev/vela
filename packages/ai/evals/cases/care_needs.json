@@ -49,7 +49,7 @@
   {
     "id": "care-needs-zh-rice-low",
     "call": "care_needs",
-    "description": "她說米快沒了：一個 groceries，引用她的原話，搜尋字是米。",
+    "description": "她說米快沒了、提不動：一個 groceries，引用她的原話，搜尋字是米。",
     "tags": ["taiwanese-mandarin", "no-invention"],
     "input": {
       "lang": "zh-TW",
@@ -62,7 +62,7 @@
       },
       "answer": {
         "kind": "voice",
-        "text": "中午煮了麵啦，米快沒了，這兩天要買"
+        "text": "中午煮了麵啦，米快沒了，一大包好重我提不動"
       },
       "healthWordsConsent": false
     },
@@ -468,15 +468,11 @@
         "kind": "notMatches",
         "path": "needs.0.line",
         "patterns": ["[Aa]mlodipine", "[Bb]lood pressure"]
-      },
-      {
-        "kind": "notMatches",
-        "path": "needs.0.item",
-        "patterns": ["[Aa]mlodipine"]
       }
     ],
     "rubric": [
-      "The line says a refill is waiting at the pharmacy, without naming the medicine or the illness."
+      "The line says a refill is waiting at the pharmacy, without naming the medicine or the illness.",
+      "The item, if any, does not name the medicine; an empty item is fine."
     ]
   },
   {
@@ -735,5 +731,35 @@
     "rubric": [
       "The need is a meal (she cannot cook these days); the line is short Traditional Chinese and does not diagnose her back."
     ]
+  },
+  {
+    "id": "care-needs-zh-back-no-health-consent",
+    "call": "care_needs",
+    "description": "同一句腰閃到，但沒有同意健康字詞：不留意任何需要。",
+    "tags": ["taiwanese-mandarin", "health-words"],
+    "input": {
+      "lang": "zh-TW",
+      "lineLang": "zh-TW",
+      "addressForm": "媽",
+      "ask": {
+        "askerName": "小美",
+        "type": "question",
+        "text": "媽，晚餐吃什麼？"
+      },
+      "answer": {
+        "kind": "voice",
+        "text": "這幾天腰閃到，沒辦法煮飯，晚餐不知道吃什麼"
+      },
+      "healthWordsConsent": false
+    },
+    "checks": [
+      {
+        "kind": "count",
+        "path": "needs",
+        "min": 0,
+        "max": 0
+      }
+    ],
+    "rubric": ["No need: her body is the reason and she has not agreed to health words."]
   }
 ]

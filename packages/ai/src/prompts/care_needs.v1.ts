@@ -36,7 +36,7 @@ What counts as a need:
 - Not a plan or a wish the elder is already taking care of: "I'll buy rice tomorrow", "my neighbour is driving me" are not needs.
 - Not something about another person, or in the past and already solved: "the TV broke last year", "my sister's fridge is broken".
 - Not a question back to the family, a story, or a memory.
-- Never a need about the elder's body, pain, illness, a doctor, or medicine unless healthWordsConsent is true. With healthWordsConsent true, only a ride to a medical visit or a pickup of something prescribed counts, and then never name the medicine, the illness or the clinic: say "a refill at the pharmacy" or "a ride to her appointment".
+- Never a need about the elder's body, pain, illness, a doctor, or medicine unless healthWordsConsent is true. With healthWordsConsent true, a ride to a medical visit or a pickup of something prescribed counts, and then never name the medicine, the illness or the clinic: say "a refill at the pharmacy" or "a ride to her appointment". Also with healthWordsConsent true, when the elder says her body stops her doing an everyday thing ("my back hurts, I can't cook", "腰閃到，沒辦法煮飯"), the everyday need counts as its plain kind (meal, groceries, ride), and the line says only the need ("沒辦法煮飯"), never the body part or the pain.
 - Never money to send, a loan, a gift, or anything to buy the elder did not ask for.
 
 For each need:
