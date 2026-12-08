@@ -6,6 +6,10 @@ import {
   AVOID_TOPICS,
   AWAY_SOURCES,
   BUDGETED_OUTBOUND_KINDS,
+  CARE_DROP_REASONS,
+  CARE_KINDS,
+  CARE_SHOPS,
+  CARE_STATUSES,
   CHANNELS,
   CONSENT_ANSWERS,
   CONSENT_KINDS,
@@ -47,6 +51,7 @@ import {
   awayPeriods,
   bookEntries,
   CONSENT_PROOF_KEYS,
+  careNeeds,
   channelLinks,
   chips,
   consents,
@@ -433,6 +438,17 @@ async function seedEveryTable(): Promise<void> {
       })
       .returning(),
   );
+  await db.insert(careNeeds).values({
+    familyId,
+    memberId: seed.parent.id,
+    answerId: answer.id,
+    kind: "groceries",
+    quote: "the rice is almost gone",
+    line: "Needs rice",
+    item: "rice",
+    status: "open",
+    expiresAt: new Date(Date.now() + 86_400_000),
+  });
   await db.insert(keepSuggestions).values({
     familyId,
     memberId: seed.parent.id,
@@ -2316,6 +2332,10 @@ describe("CHECK constraints on enumerated columns", () => {
     { table: "memory_candidates", column: "kind", values: FAMILY_MEMORY_KINDS },
     { table: "memory_keeps", column: "kind", values: FAMILY_MEMORY_KINDS },
     { table: "keep_suggestions", column: "kind", values: FAMILY_MEMORY_KINDS },
+    { table: "care_needs", column: "kind", values: CARE_KINDS },
+    { table: "care_needs", column: "status", values: CARE_STATUSES },
+    { table: "care_needs", column: "drop_reason", values: CARE_DROP_REASONS },
+    { table: "care_needs", column: "opened_shop", values: CARE_SHOPS },
     { table: "quiet_events", column: "outcome", values: QUIET_OUTCOMES },
     { table: "away_periods", column: "source", values: AWAY_SOURCES },
     { table: "outbound", column: "kind", values: OUTBOUND_KINDS },

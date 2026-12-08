@@ -64,4 +64,6 @@ export const SAFE_DEFAULTS: {
   story_weave: () => ({ stories: [] }),
   // No drafts: the person adding the photo writes their own question, or none.
   photo_question: () => ({ questions: [] }),
+  // No need noticed: the family hears her answer as before.
+  care_needs: () => ({ needs: [] }),
 };

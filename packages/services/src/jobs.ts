@@ -91,6 +91,7 @@ import {
   translateForHer,
   weeklyReadSentEvent,
 } from "./admin.ts";
+import { deleteExpiredCareNeeds } from "./care.ts";
 import { deleteOldDeadLetters, lockDeadLetters, scrubDeadLetters } from "./dead-letters.ts";
 import type { Deps } from "./deps.ts";
 import { recordEvent } from "./events.ts";
@@ -1591,6 +1592,8 @@ export async function applyRetention(deps: Deps): Promise<Record<string, number>
       )
       .returning({ id: reminders.id })
   ).length;
+  // Her words in a noticed need go with the answer they came from (ADR-63).
+  counts.care_needs_deleted = await deleteExpiredCareNeeds(db, now);
   counts.ai_call_outputs_cleared = (
     await db
       .update(aiCalls)

@@ -1,5 +1,6 @@
 import { createFakeAi } from "@vela/ai";
 import type {
+  ApiCare,
   ApiComposedAsk,
   ApiCreatedFamily,
   ApiErrorBody,
@@ -327,6 +328,9 @@ function fixture(
     loadApiReminders: vi
       .fn<ApiReadServices["loadApiReminders"]>()
       .mockResolvedValue({ suggestions: [], reminders: [] }),
+    loadApiCare: vi
+      .fn<ApiReadServices["loadApiCare"]>()
+      .mockResolvedValue({ parents: [], needs: [], done: [] }),
     loadApiPhotoBox: vi
       .fn<ApiReadServices["loadApiPhotoBox"]>()
       .mockResolvedValue({ photos: [], limit: 40, next: [] }),
@@ -483,6 +487,8 @@ function fixture(
         .mockRejectedValue(new Error("no voice upload in these tests")),
       createApiReminder: vi.fn().mockRejectedValue(new Error("no reminders in these tests")),
       finishApiReminder: vi.fn().mockRejectedValue(new Error("no reminders in these tests")),
+      askCareConsent: vi.fn().mockRejectedValue(new Error("no care in these tests")),
+      actOnCareNeed: vi.fn().mockRejectedValue(new Error("no care in these tests")),
       addToApiPhotoBox: vi.fn().mockRejectedValue(new Error("no photo box in these tests")),
       changeApiPhotoBoxPhoto: vi.fn().mockRejectedValue(new Error("no photo box in these tests")),
       removeFromApiPhotoBox: vi.fn().mockRejectedValue(new Error("no photo box in these tests")),
@@ -4183,5 +4189,163 @@ describe("private question profile routes", () => {
     });
     f.forget.mockRejectedValueOnce(new VelaError("not_found", "Not found"));
     expect((await f.app.request(write("forget", {}))).status).toBe(404);
+  });
+});
+
+describe("care (ADR-63)", () => {
+  const CARE_PATH = `/v1/families/${FAMILY_ID}/care`;
+  const ASK_PATH = `${CARE_PATH}/ask`;
+  const NEED_ID = "77777777-7777-7777-8777-777777777777";
+  const ACT_PATH = `/v1/care/${NEED_ID}/actions`;
+  const auth = { authorization: "Bearer good" };
+  const careOn = {
+    capabilities: {
+      pilot: false,
+      telegram_first: false,
+      english_only: false,
+      memory: false,
+      book: false,
+      photo_box: false,
+      care: true,
+      parent_app: true,
+      billing: true,
+    },
+  };
+  const CARE: ApiCare = {
+    parents: [{ member_id: MEMBER_ID, name: "Mom", state: "yes", can_ask: false }],
+    needs: [
+      {
+        id: NEED_ID,
+        about_member_id: MEMBER_ID,
+        about_name: "Mom",
+        kind: "groceries",
+        line: "Needs rice",
+        quote: "the rice is almost gone",
+        noticed_at: "2026-09-21T23:00:00.000Z",
+        passed_by_name: null,
+        opened_shop: null,
+        shops: [{ shop: "pxgo", url: "https://shop.pxgo.com.tw/mweb/" }],
+        thanks_preview: "I heard you're running low on rice. It's on its way ❤️ — Mia",
+      },
+    ],
+    done: [],
+  };
+
+  it("is absent where Care is off, before any database or service", async () => {
+    const f = fixture(true);
+    expect((await f.app.request(CARE_PATH, { headers: auth })).status).toBe(404);
+    expect(
+      (
+        await f.app.request(
+          writeRequest("POST", ASK_PATH, JSON.stringify({ member_id: MEMBER_ID }), auth),
+        )
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await f.app.request(
+          writeRequest("POST", ACT_PATH, JSON.stringify({ action: "done" }), auth),
+        )
+      ).status,
+    ).toBe(404);
+    expect(f.openDatabase).not.toHaveBeenCalled();
+    expect(f.services.loadApiCare).not.toHaveBeenCalled();
+  });
+
+  it("answers the family's care to a member, with the switch passed on", async () => {
+    const f = fixture(true, undefined, careOn);
+    f.services.loadApiCare.mockResolvedValue(CARE);
+    await expectResponse(await f.app.request(CARE_PATH, { headers: auth }), 200, CARE);
+    expect(f.services.loadApiCare).toHaveBeenCalledWith(
+      expect.objectContaining({ config: { care: true } }),
+      IDENTITY,
+      FAMILY_ID,
+      expect.any(Date),
+    );
+  });
+
+  it.each(["not_found", "forbidden"] as const)("a %s family guard skips the read", async (kind) => {
+    const f = fixture(true, undefined, careOn);
+    f.services.authorizeFamilyAccess.mockResolvedValue({ kind });
+    expect((await f.app.request(CARE_PATH, { headers: auth })).status).toBe(
+      kind === "not_found" ? 404 : 403,
+    );
+    expect(f.services.loadApiCare).not.toHaveBeenCalled();
+  });
+
+  it("is 404 when the service finds no family", async () => {
+    const f = fixture(true, undefined, careOn);
+    f.services.loadApiCare.mockResolvedValue(null);
+    expect((await f.app.request(CARE_PATH, { headers: auth })).status).toBe(404);
+  });
+
+  it("asks her, answering 200", async () => {
+    const f = fixture(true, undefined, careOn);
+    f.writes.services.askCareConsent.mockResolvedValue({
+      response: { status: 200, body: { member_id: MEMBER_ID, state: "asked" } },
+      replayed: false,
+      after: { outboundIds: [], wakeMemberIds: [] },
+    });
+    const response = await f.app.request(
+      writeRequest("POST", ASK_PATH, JSON.stringify({ member_id: MEMBER_ID }), auth),
+    );
+    await expectResponse(response, 200, { member_id: MEMBER_ID, state: "asked" });
+    expect(f.writes.services.askCareConsent).toHaveBeenCalledWith(
+      expect.objectContaining({ config: { care: true } }),
+      IDENTITY,
+      "request-1",
+      FAMILY_ID,
+      { member_id: MEMBER_ID },
+    );
+  });
+
+  it("acts on a need, answering 200", async () => {
+    const f = fixture(true, undefined, careOn);
+    f.writes.services.actOnCareNeed.mockResolvedValue({
+      response: { status: 200, body: { id: NEED_ID, status: "done" } },
+      replayed: false,
+      after: { outboundIds: [], wakeMemberIds: [] },
+    });
+    const response = await f.app.request(
+      writeRequest("POST", ACT_PATH, JSON.stringify({ action: "done" }), auth),
+    );
+    await expectResponse(response, 200, { id: NEED_ID, status: "done" });
+  });
+
+  it("refuses a shop without the shop action, and an unknown action, before the service", async () => {
+    const f = fixture(true, undefined, careOn);
+    for (const body of [
+      { action: "done", shop: "momo" },
+      { action: "shop" },
+      { action: "order" },
+    ]) {
+      expect(
+        (await f.app.request(writeRequest("POST", ACT_PATH, JSON.stringify(body), auth))).status,
+      ).toBe(400);
+    }
+    expect(f.writes.services.actOnCareNeed).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [new VelaError("not_found", "Need not found"), 404],
+    [new ApiIdempotencyError("conflict"), 409],
+  ] as const)("maps a refusal to its status", async (error, status) => {
+    const f = fixture(true, undefined, careOn);
+    f.writes.services.actOnCareNeed.mockRejectedValue(error);
+    f.writes.services.askCareConsent.mockRejectedValue(error);
+    expect(
+      (
+        await f.app.request(
+          writeRequest("POST", ACT_PATH, JSON.stringify({ action: "call" }), auth),
+        )
+      ).status,
+    ).toBe(status);
+    expect(
+      (
+        await f.app.request(
+          writeRequest("POST", ASK_PATH, JSON.stringify({ member_id: MEMBER_ID }), auth),
+        )
+      ).status,
+    ).toBe(status);
   });
 });

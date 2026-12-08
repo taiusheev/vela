@@ -633,6 +633,22 @@ export function readTalkSetup(env: { readonly TALK_SETUP?: string }): boolean {
 }
 
 /**
+ * The var `CARE` (ADR-63): "on" lets Vela notice everyday needs she states, under her own yes, for
+ * her family to take care of; absent or "off" does not; anything else is refused.
+ */
+export function readCare(env: { readonly CARE?: string }): boolean {
+  return env.CARE !== undefined && readOnOff(env.CARE, "CARE");
+}
+
+/**
+ * The var `CARE_REVIEW` (ADR-63): absent or "on" holds every noticed need for the founder's review
+ * before the family sees it; "off" sends it straight to the family; anything else is refused.
+ */
+export function readCareReview(env: { readonly CARE_REVIEW?: string }): boolean {
+  return env.CARE_REVIEW === undefined || readOnOff(env.CARE_REVIEW, "CARE_REVIEW");
+}
+
+/**
  * The var `PHOTO_QUESTION_AI` (ADR-61): "on" lets Vela look at a photo going into the box and draft
  * questions about it for the person adding it; absent or "off" does not; anything else is refused.
  * It does nothing without `PHOTO_BOX`.
@@ -691,6 +707,8 @@ function readOnOff(
     | "SEND_AS_ME"
     | "PHOTO_BOX"
     | "PHOTO_QUESTION_AI"
+    | "CARE"
+    | "CARE_REVIEW"
     | "CHECK_IN"
     | "RICH_MEMORIES"
     | "MEMORY_DISCOVERY"
@@ -853,6 +871,8 @@ export function readConfig(env: PilotEnv, notices: PrivacyNotices): Config {
     photoBox: readPhotoBox(env),
     talkSetup: readTalkSetup(env),
     photoQuestionAi: readPhotoQuestionAi(env),
+    care: readCare(env),
+    careReview: readCareReview(env),
     checkIn: readCheckIn(env),
     richMemories: readRichMemories(env),
     memoryDiscovery: readMemoryDiscovery(env),

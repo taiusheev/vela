@@ -189,6 +189,25 @@ export const en = {
   "recipe.not_this": "Not this one",
   "recipe.kept": "Kept. Your {title} is in the family book now.",
   "recipe.dropped": "That's fine. This recipe is not kept.",
+  // Care (ADR-63, consent.care_noticing@1): her own yes before Vela notices anything; the words she
+  // can say to stop are in `care_off` (core's commands). Buttons fit LINE's 20-grapheme replies.
+  "care.ask":
+    '{address}, {organiser} would like Vela to notice when you mention something you need, like rice running low, something broken at home or a ride to the market, so your family can take care of it. Only your family sees it, and Vela never orders or pays for anything. Medicine is noticed only if you said yes to sharing health words. You can say "stop noticing" at any time. Is that all right?',
+  "care.yes": "Yes, that's fine",
+  "care.not_now": "Not now",
+  "care.yes_done":
+    'Thank you. When you mention something you need, your family will hear about it. Say "stop noticing" at any time.',
+  "care.no_done": "That's fine. Nothing is noticed.",
+  "care.off_done": "Done. Vela no longer notices what you need, and what was waiting is removed.",
+  "care.thanks.groceries": "I heard you're running low on {item}. It's on its way ❤️",
+  "care.thanks.groceries_plain": "I heard you need a few things. They're on their way ❤️",
+  "care.thanks.meal": "I heard cooking is hard right now. Food is on its way ❤️",
+  "care.thanks.home_repair": "I heard something at home stopped working. I'm getting it fixed ❤️",
+  "care.thanks.ride": "I heard you need a ride. I've booked one for you ❤️",
+  "care.thanks.pickup": "I heard something is waiting to be picked up. I'm taking care of it ❤️",
+  "care.thanks.bill": "I heard a bill is due. I'm taking care of it ❤️",
+  "care.no_need": "No need",
+  "care.no_need_done": "All right. Your family will see that you said there's no need.",
   "readback.replied": "{name}: {text}",
   "readback.voice": "{name} sent a voice message.",
   "readback.photo": "{name} sent a photo.",

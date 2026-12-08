@@ -136,6 +136,11 @@ export const ApiCapabilities = z.strictObject({
    * they talk, and what Vela should never bring up. Absent means not.
    */
   talk_setup: z.boolean().optional(),
+  /**
+   * Care (ADR-63): Vela notices everyday needs she states, under her own yes, and her family takes
+   * care of them from Today. Absent means not.
+   */
+  care: z.boolean().optional(),
   parent_app: z.boolean(),
   billing: z.boolean(),
 });

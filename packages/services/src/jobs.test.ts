@@ -900,6 +900,7 @@ describe("applyRetention", () => {
     "ai_call_outputs_cleared",
     "ask_to_check_replies_cleared",
     "book_answers_trimmed",
+    "care_needs_deleted",
     "memory_facts_deleted",
     "memory_candidates_deleted",
     "memory_keep_tombstones_deleted",

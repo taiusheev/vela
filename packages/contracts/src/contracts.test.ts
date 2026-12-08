@@ -326,6 +326,8 @@ describe("ADMIN_ACTIONS", () => {
       "family_unapprove",
       "weekly_feedback_off",
       "weekly_feedback_on",
+      "care_approve",
+      "care_drop",
     ]);
     expect(AdminAction.safeParse("export_family").success).toBe(false);
   });
@@ -354,6 +356,8 @@ describe("ADMIN_ACTIONS", () => {
       family_unapprove: [],
       weekly_feedback_off: [],
       weekly_feedback_on: [],
+      care_approve: ["care_need_reviewed"],
+      care_drop: ["care_need_reviewed"],
     };
     for (const [action, names] of Object.entries(recorded)) {
       for (const name of names) {

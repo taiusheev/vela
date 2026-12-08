@@ -37,6 +37,7 @@ import { and, desc, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { canAnswer } from "./answers.ts";
 import { removeEntry } from "./book.ts";
+import { careOff } from "./care.ts";
 import { withdrawHealthWords } from "./consent.ts";
 import type { Deps } from "./deps.ts";
 import { recordEvent } from "./events.ts";
@@ -409,6 +410,22 @@ async function memoriesOn(deps: Deps, member: Member, event: InboundEvent) {
 }
 
 /**
+ * Her "stop noticing" (ADR-63): her care yes is withdrawn and the needs not yet taken care of are
+ * deleted, under her member row's lock, the lock noticing writes under. She is told either way.
+ */
+async function careNoticingOff(deps: Deps, member: Member, event: InboundEvent, now: Date) {
+  await deps.db.transaction(async (tx) => {
+    await tx
+      .select({ id: members.id })
+      .from(members)
+      .where(eq(members.id, member.id))
+      .for("update");
+    await careOff(tx, member.id, now);
+  });
+  await reply(deps, deps.db, member, event, "care_off", t(member.language, "care.off_done"));
+}
+
+/**
  * One command from the kept-light member in her private chat. The caller matched the words; the
  * gate of §3.9 is checked again here. `tick` runs her schedule after a start.
  */
@@ -447,6 +464,9 @@ export async function handleParentCommand(
       return;
     case "memories_on":
       await memoriesOn(deps, member, event);
+      return;
+    case "care_off":
+      await careNoticingOff(deps, member, event, now);
       return;
   }
 }

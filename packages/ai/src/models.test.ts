@@ -26,6 +26,7 @@ describe("MODEL_FOR", () => {
       memory_pick: "claude-haiku-4-5",
       story_weave: "claude-haiku-4-5",
       photo_question: "claude-sonnet-5",
+      care_needs: "claude-sonnet-5",
     });
   });
 
@@ -53,6 +54,7 @@ describe("EFFORT_FOR", () => {
       memory_pick: null,
       story_weave: null,
       photo_question: "low",
+      care_needs: "low",
     });
   });
 

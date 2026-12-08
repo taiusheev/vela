@@ -14,11 +14,14 @@
  */
 import {
   type AddContactInput,
+  type AdminCare,
   type AdminContext,
   type AdminOverview,
   addContact,
   addToRoster,
   approveFamily,
+  type CareDecision,
+  type CareReviewResult,
   type Config,
   type CreateInviteInput,
   createInvite,
@@ -28,6 +31,7 @@ import {
   endAway,
   type FailedOutboundRow,
   type FamilyPage,
+  loadAdminCare,
   loadAdminOverview,
   loadAdminTestWeek,
   loadAdminTrialOverview,
@@ -51,6 +55,7 @@ import {
   removeContact,
   removeFromRoster,
   requestDeadLetterReplay,
+  reviewCareNeed,
   type SendWeeklyReadInput,
   type SendWeeklyReadResult,
   type SetAwayInput,
@@ -133,6 +138,14 @@ export interface AdminServices {
     input: SendWeeklyReadInput,
   ): Promise<SendWeeklyReadResult>;
   createInvite(deps: AdminDeps, ctx: AdminContext, input: CreateInviteInput): Promise<void>;
+  /** Care (ADR-63): needs waiting for a check, the numbers, and the founder's approve or drop. */
+  loadAdminCare(deps: AdminDeps, ctx: AdminContext): Promise<AdminCare>;
+  reviewCareNeed(
+    deps: AdminDeps,
+    ctx: AdminContext,
+    needId: string,
+    decision: CareDecision,
+  ): Promise<CareReviewResult>;
 }
 
 export interface AdminRuntime {
@@ -265,6 +278,9 @@ const services: AdminServices = {
   deleteFamily: (deps, ctx, familyId) => deleteFamily(servicesDeps(deps), ctx, familyId),
   sendWeeklyRead: (deps, ctx, input) => sendWeeklyRead(servicesDeps(deps), ctx, input),
   createInvite: (deps, ctx, input) => createInvite(servicesDeps(deps), ctx, input),
+  loadAdminCare: (deps, ctx) => loadAdminCare(servicesDeps(deps), ctx),
+  reviewCareNeed: (deps, ctx, needId, decision) =>
+    reviewCareNeed(servicesDeps(deps), ctx.admin, needId, decision),
 };
 
 export const adminRuntime: AdminRuntime = {

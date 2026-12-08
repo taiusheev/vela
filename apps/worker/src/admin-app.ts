@@ -8,10 +8,11 @@
  * `AdminRuntime`, so a test hands the routes fakes; only the error types and the channels a nearby
  * contact form may name are imported directly.
  */
-import { isIanaTimeZone } from "@vela/contracts";
+import { CARE_DROP_REASONS, type CareDropReason, isIanaTimeZone } from "@vela/contracts";
 import { NEARBY_CONTACT_CHANNELS } from "@vela/db";
 import { type AddContactInput, type AdminContext, VelaError } from "@vela/services";
 import { type Context, Hono } from "hono";
+import { CARE_PATH, renderCare } from "./admin-care-page.ts";
 import {
   ADMIN_PATH,
   familyHref,
@@ -309,6 +310,46 @@ function createAdminApp(runtime: AdminRuntime): Hono<AdminAppEnv> {
         "That report address is invalid.",
       );
     }
+  });
+
+  // ADR-63: the founder checks each need Vela noticed before the family sees it.
+  admin.get("/care", async (c) => {
+    const ctx: AdminContext = { admin: c.get("admin") };
+    const data = await withDeps(c, (deps) => runtime.services.loadAdminCare(deps, ctx));
+    return renderCare(data, c.req.query("result") ?? null);
+  });
+
+  admin.post("/care/:needId/approve", async (c) => {
+    const form = await c.req.formData();
+    const ctx: AdminContext = { admin: c.get("admin") };
+    const line = field(form, "line");
+    if (line === "" || line.length > 120) {
+      return renderMessage(400, "Not saved", "The line must be 1 to 120 characters.");
+    }
+    const result = await withDeps(c, (deps) =>
+      runtime.services.reviewCareNeed(deps, ctx, c.req.param("needId"), {
+        approve: true,
+        line,
+        item: optionalField(form, "item"),
+      }),
+    );
+    return c.redirect(`${CARE_PATH}?result=${result}`, 303);
+  });
+
+  admin.post("/care/:needId/drop", async (c) => {
+    const form = await c.req.formData();
+    const ctx: AdminContext = { admin: c.get("admin") };
+    const reason = field(form, "reason");
+    if (!(CARE_DROP_REASONS as readonly string[]).includes(reason)) {
+      return renderMessage(400, "Not saved", "Choose why it is dropped.");
+    }
+    const result = await withDeps(c, (deps) =>
+      runtime.services.reviewCareNeed(deps, ctx, c.req.param("needId"), {
+        approve: false,
+        reason: reason as CareDropReason,
+      }),
+    );
+    return c.redirect(`${CARE_PATH}?result=${result}`, 303);
   });
 
   // ADR-45: the founder approves and removes trial participants' Telegram ids here.

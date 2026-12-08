@@ -19,6 +19,7 @@
       "path": "file://suite.ts:loadTests",
       "config": {
         "caseFiles": [
+          "cases/care_needs.json",
           "cases/chips.json",
           "cases/flag.json",
           "cases/hello.json",

@@ -627,6 +627,8 @@ describe("the runtime staging's API app runs on", () => {
       photo_box: true,
       // And Vela's photo question drafts (ADR-61), pinned off in production the same way.
       photo_question_ai: true,
+      // And Care noticing (ADR-63), pinned off in production the same way.
+      care: true,
       talk_setup: true,
       parent_app: false,
       billing: false,

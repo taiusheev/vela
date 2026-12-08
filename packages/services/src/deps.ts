@@ -232,6 +232,16 @@ export interface Config {
    */
   photoQuestionAi?: boolean;
   /**
+   * Care (ADR-63, `CARE`): Vela notices everyday needs she states, under her own yes, and her family
+   * takes care of them from Today. Absent means not; off in production until privacy-notice v18.
+   */
+  care?: boolean;
+  /**
+   * Whether a noticed need waits for the founder's review before the family sees it (`CARE_REVIEW`).
+   * Absent means it does: only an explicit false sends needs straight to the family.
+   */
+  careReview?: boolean;
+  /**
    * Whether her morning carries no buttons and an unanswered morning gets the check-in, whose "Not
    * okay" tells her organisers at once (ADR-54, `CHECK_IN`). Absent means not.
    */

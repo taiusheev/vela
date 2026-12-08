@@ -1050,3 +1050,112 @@ describe("the trial roster page (ADR-45)", () => {
     expect(namesOf(fake.calls)).not.toContain("addToRoster");
   });
 });
+
+describe("the Care page (ADR-63)", () => {
+  const NEED_ID = "0199a6b0-0000-7000-8000-0000000000ca";
+  const FAMILY = "0199a6b0-0000-7000-8000-000000000001";
+  const numbers = {
+    days: 30,
+    familiesWithYes: 1,
+    noticed: 4,
+    perFamilyMonth: 4,
+    reviewed: { approved: 2, edited: 1, dropped: 1 },
+    droppedShare: 0.25,
+    actions: { done: 2, call: 1 },
+    actedShare: 1,
+    declinedByHer: 0,
+    parents: [
+      {
+        familyId: FAMILY,
+        familyName: "The Lins",
+        memberId: "0199a6b0-0000-7000-8000-000000000003",
+        name: "Mom",
+        yesAt: new Date("2026-11-01T00:00:00Z"),
+        before: 0.9,
+        after: 0.6,
+        stop: true,
+      },
+    ],
+  };
+
+  it("shows each need waiting for a check with her words, and the numbers with the stop signal", async () => {
+    const fake = createFakeAdminRuntime({
+      admin: "founder@vela.test",
+      services: {
+        loadAdminCare: async () => ({
+          queue: [
+            {
+              id: NEED_ID,
+              familyId: FAMILY,
+              familyName: "The Lins",
+              aboutName: "Mom",
+              kind: "groceries",
+              quote: "the rice is almost gone",
+              line: "Needs rice",
+              item: "rice",
+              answerWords: "Fine today. Oh, the rice is almost gone.",
+              noticedAt: new Date("2026-12-08T01:00:00Z"),
+            },
+          ],
+          numbers,
+        }),
+      },
+    });
+    const body = await (await send(fake, new Request(`${ORIGIN}/admin/care`))).text();
+    expect(body).toContain("the rice is almost gone");
+    expect(body).toContain(`action="/admin/care/${NEED_ID}/approve"`);
+    expect(body).toContain(`action="/admin/care/${NEED_ID}/drop"`);
+    expect(body).toContain("25%");
+    expect(body).toContain("Stop: answers fell more than 25%");
+    expect(argsOf(fake.calls, "loadAdminCare")).toEqual([[{ admin: "founder@vela.test" }]]);
+  });
+
+  it("is linked from the overview", async () => {
+    const fake = createFakeAdminRuntime({ admin: "founder@vela.test" });
+    const body = await (await send(fake, new Request(`${ORIGIN}/admin`))).text();
+    expect(body).toContain('href="/admin/care"');
+  });
+
+  it("approves with the line and item the founder left, and returns with the result", async () => {
+    const fake = createFakeAdminRuntime({ admin: "founder@vela.test" });
+    const response = await send(
+      fake,
+      formRequest(`/admin/care/${NEED_ID}/approve`, { line: " Needs rice ", item: "" }, ORIGIN),
+    );
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("/admin/care?result=approved");
+    expect(argsOf(fake.calls, "reviewCareNeed")).toEqual([
+      [{ admin: "founder@vela.test" }, NEED_ID, { approve: true, line: "Needs rice", item: null }],
+    ]);
+  });
+
+  it("drops with a reason, and refuses one the form never offers", async () => {
+    const fake = createFakeAdminRuntime({ admin: "founder@vela.test" });
+    const dropped = await send(
+      fake,
+      formRequest(`/admin/care/${NEED_ID}/drop`, { reason: "too_sensitive" }, ORIGIN),
+    );
+    expect(dropped.headers.get("location")).toBe("/admin/care?result=dropped");
+    const refused = await send(
+      fake,
+      formRequest(`/admin/care/${NEED_ID}/drop`, { reason: "boring" }, ORIGIN),
+    );
+    expect(refused.status).toBe(400);
+    const empty = await send(
+      fake,
+      formRequest(`/admin/care/${NEED_ID}/approve`, { line: "" }, ORIGIN),
+    );
+    expect(empty.status).toBe(400);
+    expect(argsOf(fake.calls, "reviewCareNeed")).toHaveLength(1);
+  });
+
+  it("refuses a form posted from another origin", async () => {
+    const fake = createFakeAdminRuntime({ admin: "founder@vela.test" });
+    const response = await send(
+      fake,
+      formRequest(`/admin/care/${NEED_ID}/drop`, { reason: "not_a_need" }, "https://evil.test"),
+    );
+    expect(response.status).toBe(403);
+    expect(argsOf(fake.calls, "reviewCareNeed")).toEqual([]);
+  });
+});

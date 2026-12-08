@@ -630,6 +630,21 @@ describe("the pilot Worker's bindings", () => {
 
   // ADR-61: the AI suggests questions from a box photo, when the person adding it asks, everywhere
   // since privacy-notice.v15 says so (founder's approval of 4 November 2026).
+  // ADR-63: Vela notices her needs only where test families are, until privacy-notice v18 says so,
+  // and every need waits for the founder's review. The commit that turns it on changes this.
+  it("let Vela notice everyday needs in development and staging, and not yet in production", () => {
+    expect(
+      (["development", ...DEPLOYED] as const).map(
+        (environment) => configOf("pilot", environment).vars.CARE,
+      ),
+    ).toEqual(["on", "on", "off"]);
+    expect(
+      (["development", ...DEPLOYED] as const).map(
+        (environment) => configOf("pilot", environment).vars.CARE_REVIEW,
+      ),
+    ).toEqual(["on", "on", "on"]);
+  });
+
   it("let Vela suggest photo questions from the photo in every environment", () => {
     expect(
       (["development", ...DEPLOYED] as const).map(

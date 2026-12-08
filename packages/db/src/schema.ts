@@ -66,6 +66,10 @@ import {
   AVOID_TOPICS,
   AWAY_SOURCES,
   BUDGETED_OUTBOUND_KINDS,
+  CARE_DROP_REASONS,
+  CARE_KINDS,
+  CARE_SHOPS,
+  CARE_STATUSES,
   CHANNELS,
   CONSENT_ANSWERS,
   CONSENT_KINDS,
@@ -316,6 +320,14 @@ export const members = pgTable(
      */
     weeklyFeedback: boolean("weekly_feedback").notNull().default(true),
     lightConsentedAt: timestamptz("light_consented_at"),
+    /**
+     * When a family member last asked her, in her chat, whether Vela may notice what she needs
+     * (ADR-63), and who: the care question names them, and a week must pass before asking again.
+     */
+    careAskedAt: timestamptz("care_asked_at"),
+    careAskedBy: uuid("care_asked_by").references((): AnyPgColumn => members.id, {
+      onDelete: "set null",
+    }),
     /** Version of the consent copy she agreed to. */
     lightConsentText: text("light_consent_text"),
     /**
@@ -1384,6 +1396,63 @@ export const keepSuggestions = pgTable(
     check("keep_suggestions_kind_check", isOneOf(t.kind, FAMILY_MEMORY_KINDS)),
   ],
 );
+
+/**
+ * A need she stated plainly in an answer, noticed by Vela for her family (ADR-63). Her words and the
+ * family's line are sealed (ADR-38) and the row goes 30 days after her answer, with it, or at once
+ * when she says "no need" (words only) or "stop noticing" (needs not yet taken care of). No column
+ * holds an amount, a price, a payment or an order: Vela never handles money or orders.
+ */
+export const careNeeds = pgTable(
+  "care_needs",
+  {
+    id: uuidv7Id(),
+    familyId: uuid("family_id")
+      .notNull()
+      .references(() => families.id, { onDelete: "cascade" }),
+    /** Whose need: the kept-light member. */
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    answerId: uuid("answer_id")
+      .notNull()
+      .references(() => answers.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: CARE_KINDS }).notNull(),
+    /** Her own words the need rests on, found word for word in her answer. Null after "no need". */
+    quote: sealedText("care_needs.quote"),
+    /** The family's short line, in the family's language; the founder may edit it in review. */
+    line: sealedText("care_needs.line"),
+    /** A word for a shop search and her warm line, in her language ("米"), or null. */
+    item: sealedText("care_needs.item"),
+    status: text("status", { enum: CARE_STATUSES }).notNull(),
+    /** Whether the founder changed the line before approving: the accuracy numbers count it. */
+    edited: boolean("edited").notNull().default(false),
+    reviewedAt: timestamptz("reviewed_at"),
+    dropReason: text("drop_reason", { enum: CARE_DROP_REASONS }),
+    /** The shop last opened from the card, and by whom, so the card can offer "Done, tell her". */
+    openedShop: text("opened_shop", { enum: CARE_SHOPS }),
+    openedBy: uuid("opened_by").references(() => members.id, { onDelete: "set null" }),
+    /** Who passed it to a sibling (status `passed`), and then who ended it. */
+    passedBy: uuid("passed_by").references(() => members.id, { onDelete: "set null" }),
+    handledBy: uuid("handled_by").references(() => members.id, { onDelete: "set null" }),
+    handledAt: timestamptz("handled_at"),
+    createdAt: createdAt(),
+    expiresAt: timestamptz("expires_at").notNull(),
+  },
+  (t) => [
+    unique("care_needs_answer_kind_key").on(t.answerId, t.kind),
+    index("care_needs_family_idx").on(t.familyId, t.createdAt),
+    index("care_needs_member_idx").on(t.memberId),
+    index("care_needs_status_idx").on(t.status, t.createdAt),
+    index("care_needs_expiry_idx").on(t.expiresAt),
+    check("care_needs_kind_check", isOneOf(t.kind, CARE_KINDS)),
+    check("care_needs_status_check", isOneOf(t.status, CARE_STATUSES)),
+    check("care_needs_drop_reason_check", isOneOf(t.dropReason, CARE_DROP_REASONS)),
+    check("care_needs_opened_shop_check", isOneOf(t.openedShop, CARE_SHOPS)),
+  ],
+);
+
+export type CareNeed = typeof careNeeds.$inferSelect;
 
 /**
  * A story Vela gathered from her own words (ADR-51): two to five of her memories on one subject,

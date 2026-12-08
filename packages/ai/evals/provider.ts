@@ -73,6 +73,8 @@ function runCall(ai: Ai, call: AiCallName, input: unknown): Promise<AiOutcome<un
       return ai.weeklyInsight(INPUT_SCHEMAS.weekly_insight.parse(input));
     case "photo_question":
       return ai.photoQuestion(INPUT_SCHEMAS.photo_question.parse(input));
+    case "care_needs":
+      return ai.careNeeds(INPUT_SCHEMAS.care_needs.parse(input));
   }
 }
 

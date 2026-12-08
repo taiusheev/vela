@@ -23,6 +23,7 @@ export const MODEL_FOR: Record<AiCallName, ClaudeModel> = {
   memory_pick: "claude-haiku-4-5",
   story_weave: "claude-haiku-4-5",
   photo_question: "claude-sonnet-5",
+  care_needs: "claude-sonnet-5",
 };
 
 export type Effort = "low" | "medium" | "high";
@@ -42,6 +43,7 @@ export const EFFORT_FOR: Record<AiCallName, Effort | null> = {
   memory_pick: null,
   story_weave: null,
   photo_question: "low",
+  care_needs: "low",
 };
 
 /**
@@ -62,6 +64,7 @@ export const MAX_TOKENS_FOR: Record<AiCallName, number> = {
   memory_pick: 2000,
   story_weave: 2000,
   photo_question: 4000,
+  care_needs: 2000,
 };
 
 /**
@@ -85,6 +88,7 @@ export const TIMEOUT_MS_FOR: Record<AiCallName, number> = {
   memory_pick: 30_000,
   story_weave: 30_000,
   photo_question: 45_000,
+  care_needs: 30_000,
 };
 
 /** Retries after a failed attempt (a timeout, a connection error, a 408, 409, 429, or 5xx). */

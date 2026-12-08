@@ -9,6 +9,9 @@ import {
   ApiBookKept,
   ApiBookRemoved,
   ApiCapabilities,
+  ApiCare,
+  ApiCareActed,
+  ApiCareAsked,
   ApiComposedAsk,
   ApiCreatedFamily,
   ApiDeceased,
@@ -67,7 +70,9 @@ import {
   ApiWeeklyReadList,
   ApiWeeklyReadOpened,
   ApiWithdrawn,
+  AskCare,
   AskToLookIn,
+  CareActionInput,
   ChangePhotoBoxPhoto,
   ComposeAsk,
   ComposeReply,
@@ -146,11 +151,13 @@ import {
   AskPhotoMissingError,
   AskVoiceMissingError,
   AwayRefusedError,
+  type actOnCareNeed,
   type addApiNearby,
   type addToApiPhotoBox,
   type answerMemoryPermission,
   type answerWeeklySupportPermission,
   type askApiToLookIn,
+  type askCareConsent,
   type authorizeFamilyAccess,
   type Clock,
   type cancelAccountLink,
@@ -184,6 +191,7 @@ import {
   type listApiWeeklyReads,
   type loadAccountLinkStatus,
   type loadApiBook,
+  type loadApiCare,
   type loadApiExchange,
   type loadApiExchanges,
   type loadApiFamily,
@@ -299,6 +307,7 @@ export interface ApiReadServices {
   loadApiFamily: typeof loadApiFamily;
   loadApiBook: typeof loadApiBook;
   loadApiReminders: typeof loadApiReminders;
+  loadApiCare: typeof loadApiCare;
   loadApiPhotoBox: typeof loadApiPhotoBox;
   loadApiExchange: typeof loadApiExchange;
   loadApiPlannedQuestions: typeof loadApiPlannedQuestions;
@@ -344,6 +353,8 @@ export interface ApiWriteServices {
   dismissApiSuggestion: typeof dismissApiSuggestion;
   createApiReminder: typeof createApiReminder;
   finishApiReminder: typeof finishApiReminder;
+  askCareConsent: typeof askCareConsent;
+  actOnCareNeed: typeof actOnCareNeed;
   addToApiPhotoBox: typeof addToApiPhotoBox;
   changeApiPhotoBoxPhoto: typeof changeApiPhotoBoxPhoto;
   removeFromApiPhotoBox: typeof removeFromApiPhotoBox;
@@ -1241,6 +1252,31 @@ export function createApiApp(runtime: ApiRuntime): Hono<RuntimeEnv> {
         runtime.now(),
       );
       return book === null ? c.json(FAMILY_NOT_FOUND, 404) : c.json(ApiBook.parse(book));
+    },
+  );
+  // Care (ADR-63): her state for being noticed, the needs waiting for her family, and who took care
+  // of what. Any live member of the family; never her own needs. 404 where Care is off.
+  app.get(
+    "/v1/families/:familyId/care",
+    authenticate,
+    async (c, next) => {
+      if (runtime.capabilities?.care !== true) return c.json(NOT_FOUND, 404);
+      await next();
+      return c.res;
+    },
+    withDatabase,
+    (c, next) =>
+      createFamilyAuthorization<RuntimeEnv>((identity, familyId, requiredRole) =>
+        runtime.services.authorizeFamilyAccess(c.get("db"), identity, familyId, requiredRole),
+      )(c, next),
+    async (c) => {
+      const found = await runtime.services.loadApiCare(
+        { db: c.get("db"), config: { care: runtime.capabilities?.care === true } },
+        c.get("session"),
+        c.req.param("familyId"),
+        runtime.now(),
+      );
+      return found === null ? c.json(FAMILY_NOT_FOUND, 404) : c.json(ApiCare.parse(found));
     },
   );
   // Reminders to ask her how something went (spec §12): the caller's own, and the family's coming
@@ -2970,6 +3006,71 @@ export function createApiApp(runtime: ApiRuntime): Hono<RuntimeEnv> {
         }
         c.header("Idempotency-Replayed", result.replayed ? "true" : "false");
         return c.json(ApiPhotoBoxRemoved.parse(result.response.body), 200);
+      },
+    );
+    // Care (ADR-63), where it is on: 404 before any database where it is off.
+    const careOn: MiddlewareHandler<RuntimeEnv> = async (c, next) => {
+      if (runtime.capabilities?.care !== true) return c.json(NOT_FOUND, 404);
+      await next();
+      return c.res;
+    };
+    // Care (ADR-63): ask her, in her own chat, whether Vela may notice what she needs.
+    app.post(
+      "/v1/families/:familyId/care/ask",
+      authenticate,
+      careOn,
+      validateWrite(AskCare, runtime.logger),
+      checkActivity,
+      withDatabase,
+      async (c) => {
+        const result = await writes.services.askCareConsent(
+          {
+            db: c.get("db"),
+            clock: writes.clock,
+            config: { care: runtime.capabilities?.care === true },
+          },
+          c.get("session"),
+          c.get("writeKey"),
+          c.req.param("familyId"),
+          c.get("writeInput"),
+        );
+        if (result.response.status !== 200 || typeof result.replayed !== "boolean")
+          throw new Error("Invalid API mutation response");
+        await runAfterCommit(writes.nudges, result.after, writes.clock.now(), (event, fields) =>
+          runtime.logger.error(event, fields),
+        );
+        c.header("Idempotency-Replayed", result.replayed ? "true" : "false");
+        return c.json(ApiCareAsked.parse(result.response.body), 200);
+      },
+    );
+    // Care (ADR-63): a family member's tap on a need's card. "done" sends her a warm line in their
+    // name; Vela orders nothing and handles no money.
+    app.post(
+      "/v1/care/:needId/actions",
+      authenticate,
+      careOn,
+      validateWrite(CareActionInput, runtime.logger),
+      checkActivity,
+      withDatabase,
+      async (c) => {
+        const result = await writes.services.actOnCareNeed(
+          {
+            db: c.get("db"),
+            clock: writes.clock,
+            config: { care: runtime.capabilities?.care === true },
+          },
+          c.get("session"),
+          c.get("writeKey"),
+          c.req.param("needId"),
+          c.get("writeInput"),
+        );
+        if (result.response.status !== 200 || typeof result.replayed !== "boolean")
+          throw new Error("Invalid API mutation response");
+        await runAfterCommit(writes.nudges, result.after, writes.clock.now(), (event, fields) =>
+          runtime.logger.error(event, fields),
+        );
+        c.header("Idempotency-Replayed", result.replayed ? "true" : "false");
+        return c.json(ApiCareActed.parse(result.response.body), 200);
       },
     );
     // "Remind me to ask" (spec §12): a reminder exists only after this tap.

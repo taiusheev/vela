@@ -72,6 +72,7 @@ import {
 } from "@vela/db";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lte, ne, sql } from "drizzle-orm";
 import { ADMIN_CHANNEL, ADMIN_LANG, adminLink } from "./admin.ts";
+import { noticeCareNeeds } from "./care.ts";
 import type { Deps, OutboundJob } from "./deps.ts";
 import { errorLabel } from "./errors.ts";
 import { recordEvent } from "./events.ts";
@@ -1252,6 +1253,14 @@ export async function understandAnswer(deps: Deps, answerId: string): Promise<vo
   // her answer's understanding.
   if (understood) {
     await suggestKeeping(deps, ctx, { understanding: modelUnderstanding, flag: modelFlag });
+    // Everyday needs she states, for her family to take care of (ADR-63): switched, consented and
+    // screened inside, never able to fail her answer's understanding.
+    await noticeCareNeeds(
+      deps,
+      { answer, member, family, exchange, askerName: ask?.askerName ?? null },
+      { flag: modelFlag },
+      (outcome) => logOutcome(deps, ctx, outcome),
+    );
   }
 
   if (!understood) {

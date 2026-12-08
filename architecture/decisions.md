@@ -1065,3 +1065,22 @@ Decision:
 Consequences: a stranger who finds Vela's LINE account can start a family that runs at Vela's cost (AI, messages) until the founder removes it; nothing reaches her without her own yes. If that happens, `on` brings the click back with no other change.
 
 **Production (9 November 2026).** The founder approved privacy-notice.v17 ("yes, change all that needed and deploy it"): point 8 now says a family starts as soon as it is set up and the founder reviews and removes afterwards. consent-script.v8 goes with v17, wording unchanged. `PILOT_FAMILY_APPROVAL=auto` reaches production with that release.
+
+## ADR-63 · Vela notices an everyday need she states, and her family takes care of it with one tap
+
+8 December 2026. Accepted for development and staging; production waits for the founder's yes to privacy-notice.v18 and consent-script.v9.
+
+Context: the founder's focus since 7 December 2026 is AI-native care for Mom: she talks, her child acts with one tap. Her daily answers already mention plain needs ("the rice is almost gone", "the water heater broke", "nobody can drive me to the market"). Taiwan's rules shape what Vela may do: a referral fee or commission tied to health products or services risks 醫療法 Articles 61 and 84, prescription drugs cannot be sold or ordered online, and holding a family's money would make Vela a payment service.
+
+Decision:
+- **Her yes first.** A family member taps "Ask Mom" in the app; Vela asks her in her own chat (`care.ask`, `consent.care_noticing@1`), at most once a week. Only answers she gave after her yes are read. "stop noticing" / 「不用再留意」 withdraws it and deletes every need not yet taken care of.
+- **The AI words, code decides** (ADR-46). `care_needs.v1` reads one answer and returns at most three needs (`kind`, her exact `quote`, a short `line`, an `item` word), only for plain statements, never hints. Code keeps a need only if the quote is in her words, it carries no link or price, its kind is not already waiting from the last 3 days, and, when it touches her health, she has a current health-words yes (ADR-47). Flagged answers are never read: a fall or pain goes through the flag.
+- **The founder checks each need** (`CARE_REVIEW`, on in every environment) on `/admin/care`, approving (optionally correcting the line) or dropping it; both are logged in the family's access log.
+- **One tap for the family.** Today shows the need with her words. A shop's own page opens on the tapper's phone (PX Go 全聯 and momo for groceries, foodpanda for a meal, LINE GO 幫人叫車 for a ride; Taiwan only, no referral or tracking parameter, no pharmacy, no prescription). The family orders and pays there; Vela never sees it. "Done, tell Mom" sends her a fixed warm line in the tapper's name (inAskersWords; LINE shows it under their name), with a "No need" button; "I'll call her", "A sibling will" and "Not needed" end or pass it.
+- **Visible to her family only**, never to her as a list, never with money. Needs live in `care_needs` (her words sealed, ADR-38), deleted 30 days after the answer; "No need" and the founder's Drop clear the words at once.
+- **The numbers** come from `events` (kind, outcome, action; no words): needs per family per month, % dropped in review, % taken care of, and her answer rate in the 28 days before her yes against since. A fall of more than 25% is the stop signal: noticing is switched off for her and the founder talks to the family.
+- **Hard lines**: no commission or referral fee from any shop, ever; never sell, order or link to prescription drugs; never hold family money or sell credits; Vela never orders on its own and never sends her a link or a payment request.
+
+Switches: `CARE` on in development and staging, off in production (`wrangler-config.test.ts`); `CARE_REVIEW` on everywhere. Production needs privacy-notice.v18 (draft: `plan/materials/pilot/privacy-notice.v18-care-draft.md`) and consent-script.v9 approved, and the families told.
+
+Consequences: a need can be missed (the prompt is conservative and code drops more); a dropped health need costs little, a health word passed on without her yes costs her trust. Shops change their addresses; `care-shops.ts` is the one place to update them. Out of scope for this first version: push notifications for a new need, shops outside Taiwan, a family's own preferred shop.
