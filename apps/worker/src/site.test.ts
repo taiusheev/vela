@@ -84,8 +84,9 @@ describe("the public website", () => {
       expect(SITE_CSP).not.toContain("unsafe-inline");
       expect(body).toContain(`<html lang="${lang}">`);
       expect(body).toContain('<meta name="robots" content="noindex, nofollow">');
-      // Scripts only from this origin's files, plus the one data block the script reads.
+      // Scripts only from this origin's files, plus data blocks: search facts and the demo script.
       expect(body.match(/<script[^>]*>/g)).toEqual([
+        '<script type="application/ld+json">',
         '<script src="/site/boot.js">',
         '<script src="/site/site.js" defer>',
         '<script src="/site/analytics.js" defer>',
