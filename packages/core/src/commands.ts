@@ -7,7 +7,13 @@
  * Matching is language-independent because she may write in a language other than her setting.
  */
 
-export type ParentCommand = "stop" | "start" | "what_family_sees" | "memories_off" | "memories_on";
+export type ParentCommand =
+  | "stop"
+  | "start"
+  | "what_family_sees"
+  | "memories_off"
+  | "memories_on"
+  | "care_off";
 
 /**
  * The words she is told to use must stay here: English copy says "Say start", Traditional Chinese
@@ -91,6 +97,18 @@ export const PARENT_COMMAND_KEYWORDS: Readonly<Record<ParentCommand, readonly st
     "開啟回憶",
     "开启回忆",
   ],
+  // Withdraws her yes to Vela noticing everyday needs and deletes the needs not yet taken care of
+  // (ADR-63): the words her care messages tell her to write.
+  care_off: [
+    // en
+    "stop noticing",
+    "noticing off",
+    // zh-TW
+    "不用再留意",
+    "不用留意",
+    "停止留意",
+    "不用再留意了",
+  ],
   what_family_sees: [
     // en
     "what does the family see",
@@ -138,6 +156,7 @@ const COMMANDS: readonly ParentCommand[] = [
   "what_family_sees",
   "memories_off",
   "memories_on",
+  "care_off",
 ];
 
 const LOOKUP: ReadonlyMap<string, ParentCommand> = new Map(

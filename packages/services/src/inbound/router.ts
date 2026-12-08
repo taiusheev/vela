@@ -26,6 +26,7 @@ import {
 } from "../answers.ts";
 import { handleAskCommand, handleGroupAsk, parseAskCommand } from "../asks.ts";
 import { handleBookDropButton } from "../book.ts";
+import { handleCareNoNeedButton, handleCarePermissionButton } from "../care.ts";
 import {
   handleCombinedConsentButton,
   handleConsentButton,
@@ -354,6 +355,12 @@ async function routeButton(deps: Deps, event: InboundEvent): Promise<void> {
       return;
     case "recipe_keep":
       await handleRecipeKeepButton(deps, event, action);
+      return;
+    case "care_permission":
+      await handleCarePermissionButton(deps, event, action);
+      return;
+    case "care_no_need":
+      await handleCareNoNeedButton(deps, event, action);
       return;
   }
 }

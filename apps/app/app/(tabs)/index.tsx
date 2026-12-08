@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiConfigured, withdrawAsk } from "../../src/api/client.ts";
 import { useIdempotencyKey } from "../../src/api/idempotency.ts";
 import { accountsConfigured, useAccount } from "../../src/auth/clerk.tsx";
+import { CareCard } from "../../src/components/care.tsx";
 import { FamilyChooser } from "../../src/components/family-chooser.tsx";
 import { FindYourWay } from "../../src/components/find-your-way.tsx";
 import { FirstDaysGuide } from "../../src/components/first-days.tsx";
@@ -474,6 +475,11 @@ function FamilyToday({ day }: { day: TodayView }) {
           (founder, 26 October 2026). Memories stays the keepsake shelf. */}
         {capabilities?.memory === true || demoDataAllowed(apiConfigured(), accountsConfigured()) ? (
           <RemindersCard familyId={familyId} />
+        ) : null}
+        {/* What she said she needs (ADR-63), for one of her family to take care of with one tap:
+          it asks the reader to act this week, so it sits with Coming up, above setup. */}
+        {capabilities?.care === true || demoDataAllowed(apiConfigured(), accountsConfigured()) ? (
+          <CareCard familyId={familyId} />
         ) : null}
         {/* Her words come straight after her window; adding her photo is setup, so it waits below
           them instead of standing between the reader and her answer (Refactoring UI: hierarchy). */}

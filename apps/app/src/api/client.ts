@@ -8,6 +8,9 @@ import type {
   ApiBook,
   ApiBookKept,
   ApiBookRemoved,
+  ApiCare,
+  ApiCareActed,
+  ApiCareAsked,
   ApiComposedAsk,
   ApiCreatedFamily,
   ApiDeviceMember,
@@ -51,6 +54,7 @@ import type {
   ApiWeeklyReadList,
   ApiWeeklyReadOpened,
   ApiWithdrawn,
+  CareActionInput,
   ChangePhotoBoxPhoto,
   ComposeAsk,
   ComposeReply,
@@ -191,6 +195,8 @@ export interface ApiCapabilities {
   photo_question_ai?: boolean;
   /** Setup asks how the family talks and what never to bring up (onboarding v2); absent means not. */
   talk_setup?: boolean;
+  /** Care (ADR-63): needs Vela noticed in her words, on Today; absent means not. */
+  care?: boolean;
   parent_app: boolean;
   billing: boolean;
 }
@@ -369,6 +375,36 @@ export function createReminder(
     key,
     body: { fact_id: factId },
   });
+}
+
+/** Care (ADR-63): her family's open needs, who took care of what, and who has said yes. */
+export function fetchCare(familyId: string, token: string | null): Promise<ApiCare> {
+  return read<ApiCare>(`/v1/families/${familyId}/care`, token);
+}
+
+/** Asks her, in her own chat, whether Vela may notice everyday needs. */
+export function askCare(
+  familyId: string,
+  memberId: string,
+  key: string,
+  token: string | null,
+): Promise<ApiCareAsked> {
+  return call<ApiCareAsked>({
+    path: `/v1/families/${familyId}/care/ask`,
+    token,
+    key,
+    body: { member_id: memberId },
+  });
+}
+
+/** One tap on a need: a shop opened, done, calling her, a sibling, or not needed. */
+export function actOnCare(
+  needId: string,
+  input: CareActionInput,
+  key: string,
+  token: string | null,
+): Promise<ApiCareActed> {
+  return call<ApiCareActed>({ path: `/v1/care/${needId}/actions`, token, key, body: input });
 }
 
 /** The family's photo box (ADR-58), where it is on. */

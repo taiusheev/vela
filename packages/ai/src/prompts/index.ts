@@ -1,4 +1,5 @@
 import type { AiCallName } from "../types.ts";
+import * as careNeeds from "./care_needs.v1.ts";
 import * as chips from "./chips.v1.ts";
 import * as flag from "./flag.v2.ts";
 import * as hello from "./hello.v4.ts";
@@ -34,6 +35,7 @@ export const PROMPTS: Readonly<Record<AiCallName, Prompt>> = {
   memory_pick: memoryPick,
   story_weave: storyWeave,
   photo_question: photoQuestion,
+  care_needs: careNeeds,
 };
 
 /** The new reviewed experiment cannot change the existing nightly drafting prompt. */

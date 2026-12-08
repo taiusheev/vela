@@ -8,6 +8,7 @@
 import {
   AgeBand,
   AnswerKind,
+  CareKind,
   ExchangeType,
   Lang,
   LocalDate,
@@ -32,6 +33,7 @@ export const AI_CALL_NAMES = [
   "memory_pick",
   "story_weave",
   "photo_question",
+  "care_needs",
 ] as const;
 export const AiCallName = z.enum(AI_CALL_NAMES);
 export type AiCallName = z.infer<typeof AiCallName>;
@@ -676,6 +678,40 @@ export const PhotoQuestions = z.object({
 });
 export type PhotoQuestions = z.infer<typeof PhotoQuestions>;
 
+// care_needs ---------------------------------------------------------------------------------------
+
+/**
+ * Her answer, read for everyday needs she states plainly (ADR-63), only under her own yes to being
+ * noticed. The same words `understand` gets; no names but how the family calls her.
+ */
+export const CareNeedsInput = z.object({
+  /** Her language: `quote` and `item` are in it. */
+  lang: Lang,
+  /** The family's language: `line` is in it. */
+  lineLang: Lang,
+  addressForm: Name,
+  ask: AskContext.nullable(),
+  answer: AnswerContent,
+  /** Her yes to health words (ADR-47): without it, no need about her health or medicine. */
+  healthWordsConsent: z.boolean(),
+});
+export type CareNeedsInput = z.infer<typeof CareNeedsInput>;
+
+/** One need, in her own words, a line for the family, and a word to search a shop for. */
+export const CareNeedItem = z.object({
+  kind: CareKind,
+  /** Her exact words the need rests on, copied from the answer. */
+  quote: z.string().min(1).max(300),
+  /** A short line in lineLang for her family: "the rice is almost gone". */
+  line: z.string().min(1).max(120),
+  /** One or two words in her language to search a shop for ("米", "rice"), or null. */
+  item: z.string().min(1).max(30).nullable(),
+});
+export type CareNeedItem = z.infer<typeof CareNeedItem>;
+
+export const CareNeeds = z.object({ needs: z.array(CareNeedItem).max(3) });
+export type CareNeeds = z.infer<typeof CareNeeds>;
+
 // ports --------------------------------------------------------------------------------------------
 
 /** The input and output types of each call, keyed by call name. */
@@ -693,6 +729,7 @@ export interface AiCallTypes {
   memory_pick: { input: MemoryPickInput; output: MemoryPicks };
   story_weave: { input: StoryWeaveInput; output: StoryWeave };
   photo_question: { input: PhotoQuestionInput; output: PhotoQuestions };
+  care_needs: { input: CareNeedsInput; output: CareNeeds };
 }
 
 /** Each call's input schema; every `Ai`, the fake included, parses its input with it. */
@@ -710,6 +747,7 @@ export const INPUT_SCHEMAS: { readonly [K in AiCallName]: z.ZodType<AiCallTypes[
   memory_pick: MemoryPickInput,
   story_weave: StoryWeaveInput,
   photo_question: PhotoQuestionInput,
+  care_needs: CareNeedsInput,
 };
 
 /** Each call's output schema, which is also the structured-output format sent to Claude. */
@@ -727,6 +765,7 @@ export const OUTPUT_SCHEMAS: { readonly [K in AiCallName]: z.ZodType<AiCallTypes
   memory_pick: MemoryPicks,
   story_weave: StoryWeave,
   photo_question: PhotoQuestions,
+  care_needs: CareNeeds,
 };
 
 /**
@@ -749,6 +788,7 @@ export interface Ai {
   memoryPick(input: MemoryPickInput): Promise<AiOutcome<MemoryPicks>>;
   storyWeave(input: StoryWeaveInput): Promise<AiOutcome<StoryWeave>>;
   photoQuestion(input: PhotoQuestionInput): Promise<AiOutcome<PhotoQuestions>>;
+  careNeeds(input: CareNeedsInput): Promise<AiOutcome<CareNeeds>>;
 }
 
 export interface TranscribeInput {

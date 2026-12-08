@@ -261,6 +261,8 @@ export const CONSENT_KINDS = [
   "health_words",
   "rich_memories",
   "memory_keep",
+  /** Her own yes to Vela noticing everyday needs in her answers for her family (ADR-63). */
+  "care_noticing",
 ] as const;
 export const ConsentKind = z.enum(CONSENT_KINDS);
 export type ConsentKind = z.infer<typeof ConsentKind>;
@@ -311,6 +313,9 @@ export const ADMIN_ACTIONS = [
   /** An organiser's weekly feedback on their own messages, off at their request or back on (ADR-48). */
   "weekly_feedback_off",
   "weekly_feedback_on",
+  /** A need Vela noticed, checked by the founder before the family sees it (ADR-63). */
+  "care_approve",
+  "care_drop",
 ] as const;
 export const AdminAction = z.enum(ADMIN_ACTIONS);
 export type AdminAction = z.infer<typeof AdminAction>;

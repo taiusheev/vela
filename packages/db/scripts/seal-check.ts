@@ -41,6 +41,9 @@ async function main(): Promise<void> {
       "weekly_support_selections.source_digest",
       "memory_keeps.quote",
       "reminders.text",
+      "care_needs.quote",
+      "care_needs.line",
+      "care_needs.item",
       "weekly_reads.suggestion",
       "weekly_reads.sent_suggestion",
     ] as const;

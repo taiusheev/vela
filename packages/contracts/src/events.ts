@@ -53,6 +53,15 @@ export const EVENT_NAMES = [
   "weekly_read_sent",
   "weekly_read_opened",
   "story_saved",
+  /**
+   * Care (ADR-63), counted without words: props carry the need's kind and, for a review or an
+   * action, its outcome. `care_need_noticed` when the model's need passed code's checks;
+   * `care_need_reviewed` when the founder approved (edited or not) or dropped it;
+   * `care_need_action` when a family member acted on the card or she said "no need".
+   */
+  "care_need_noticed",
+  "care_need_reviewed",
+  "care_need_action",
   // plans
   "trial_started",
   "plan_started",

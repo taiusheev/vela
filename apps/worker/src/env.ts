@@ -171,6 +171,18 @@ export interface PilotEnv extends SharedEnv {
    */
   readonly PHOTO_QUESTION_AI?: string;
   /**
+   * `CARE` (ADR-63): "on" lets Vela notice everyday needs she states plainly, under her own yes, and
+   * her family take care of them from Today. On in development and staging, off in production until
+   * privacy-notice v18 and consent-script v9 are approved and families told; pinned in
+   * src/wrangler-config.test.ts.
+   */
+  readonly CARE?: string;
+  /**
+   * `CARE_REVIEW` (ADR-63): absent or "on" holds each noticed need for the founder's review on
+   * /admin/care before her family sees it; "off" sends it straight to the family. On everywhere.
+   */
+  readonly CARE_REVIEW?: string;
+  /**
    * `TALK_SETUP` (onboarding v2): "on" lets setup ask "How do you and Mom talk?" and keeps the
    * answers: how often they talk, and what Vela should never bring up, which code then keeps out of
    * her questions. Absent or "off" does not. On in development and staging, off in production until

@@ -1,3 +1,4 @@
+import type { CareKind } from "@vela/contracts";
 import { genericChips, genericWeeklySuggestion } from "./defaults.ts";
 import { MODEL_FOR } from "./models.ts";
 import { PROMPTS, promptFor } from "./prompts/index.ts";
@@ -25,6 +26,18 @@ export interface FakeAi extends Ai {
 type Method<K extends AiCallName> = (
   input: AiCallTypes[K]["input"],
 ) => Promise<AiOutcome<AiCallTypes[K]["output"]>>;
+
+/** The phrases the fake care call notices, with the kind and the shop word it returns. */
+const FAKE_CARE_PHRASES: ReadonlyArray<readonly [string, CareKind, string | null]> = [
+  ["the rice is almost gone", "groceries", "rice"],
+  ["米快沒了", "groceries", "米"],
+  ["too tired to cook", "meal", null],
+  ["the water heater stopped working", "home_repair", null],
+  ["熱水器壞了", "home_repair", null],
+  ["I need a ride to the market", "ride", null],
+  ["沒人載我", "ride", null],
+  ["my refill is waiting at the pharmacy", "pickup", null],
+];
 
 /**
  * A deterministic `Ai`: the same input always yields the same successful outcome, derived from the
@@ -139,6 +152,13 @@ export function createFakeAi(overrides: Partial<Ai> = {}): FakeAi {
                 : `What do you see here, ${input.addressForm}?`,
               input.era === "old" ? "What happened that day?" : "What would you do with this?",
             ],
+    })),
+    // Needs from a few fixed phrases found in her words, quoted exactly, so tests can see what
+    // flowed through and drive code's checks; anything else notices nothing.
+    careNeeds: method("care_needs", overrides.careNeeds, (input) => ({
+      needs: FAKE_CARE_PHRASES.flatMap(([phrase, kind, item]) =>
+        input.answer.text.includes(phrase) ? [{ kind, quote: phrase, line: phrase, item }] : [],
+      ).slice(0, 3),
     })),
     // Her answers as the steps, as she said them, so tests can see what flowed through.
     recipe: method("recipe", overrides.recipe, (input) => ({

@@ -87,6 +87,7 @@ export function createClaudeAi(options: ClaudeAiOptions): Ai {
     memoryPick: (input) => invoke(client, { call: "memory_pick" }, input),
     storyWeave: (input) => invoke(client, { call: "story_weave" }, input),
     photoQuestion: (input) => invoke(client, { call: "photo_question" }, input),
+    careNeeds: (input) => invoke(client, { call: "care_needs" }, input),
     weeklyInsight: (input) => invoke(client, { call: "weekly_insight" }, input),
   };
 }

@@ -753,6 +753,34 @@ export function createFakeAdminRuntime(options: FakeAdminRuntimeOptions = {}): F
       note("createInvite", ctx, input);
       await given.createInvite?.(deps, ctx, input);
     },
+    async loadAdminCare(deps, ctx) {
+      note("loadAdminCare", ctx);
+      return given.loadAdminCare === undefined
+        ? {
+            queue: [],
+            numbers: {
+              days: 30,
+              familiesWithYes: 0,
+              noticed: 0,
+              perFamilyMonth: null,
+              reviewed: { approved: 0, edited: 0, dropped: 0 },
+              droppedShare: null,
+              actions: {},
+              actedShare: null,
+              declinedByHer: 0,
+              parents: [],
+            },
+          }
+        : given.loadAdminCare(deps, ctx);
+    },
+    async reviewCareNeed(deps, ctx, needId, decision) {
+      note("reviewCareNeed", ctx, needId, decision);
+      return given.reviewCareNeed === undefined
+        ? decision.approve
+          ? "approved"
+          : "dropped"
+        : given.reviewCareNeed(deps, ctx, needId, decision);
+    },
   };
 
   const runtime: AdminRuntime = {
@@ -889,6 +917,8 @@ export function memberFixture(overrides: Partial<Member> = {}): FamilyPage["memb
       suggestionsSignedBy: null,
       answerStats: {},
       memoriesOffAt: null,
+      careAskedAt: null,
+      careAskedBy: null,
       createdAt: new Date("2026-09-01T00:00:00.000Z"),
       leftAt: null,
       ...overrides,

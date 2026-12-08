@@ -97,6 +97,17 @@ describe("parseParentCommand", () => {
     }
   });
 
+  it("reads her care words in English and Traditional Chinese, as the copy tells her to say them", () => {
+    expect(parseParentCommand("stop noticing")).toBe("care_off");
+    expect(parseParentCommand("Noticing off.")).toBe("care_off");
+    expect(parseParentCommand("不用再留意")).toBe("care_off");
+    expect(catalogs.en["care.yes_done"]).toContain('"stop noticing"');
+    const zh = [...catalogs["zh-TW"]["care.yes_done"].matchAll(/「([^」]+)」/g)].map(
+      (match) => match[1] ?? "",
+    );
+    expect(zh.map(parseParentCommand)).toEqual(["care_off"]);
+  });
+
   it("recognises the words the copy tells her to say", () => {
     const zh = catalogs["zh-TW"];
     const quoted = (text: string): string[] =>

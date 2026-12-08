@@ -281,6 +281,13 @@
       "when": 1793864840990,
       "tag": "0039_account_erasure",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796707947752,
+      "tag": "0040_care_needs",
+      "breakpoints": true
     }
   ]
 }

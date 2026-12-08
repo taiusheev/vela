@@ -78,6 +78,8 @@ function randomAction(random: () => number): ButtonAction {
       "book_drop",
       "recipe_keep",
       "onboarding",
+      "care_permission",
+      "care_no_need",
     ])
   ) {
     case "answer":
@@ -96,6 +98,10 @@ function randomAction(random: () => number): ButtonAction {
       return { type: "consent", memberId: uuidv7(random), accept: random() < 0.5 };
     case "memory_permission":
       return { type: "memory_permission", memberId: uuidv7(random), accept: random() < 0.5 };
+    case "care_permission":
+      return { type: "care_permission", memberId: uuidv7(random), accept: random() < 0.5 };
+    case "care_no_need":
+      return { type: "care_no_need", needId: uuidv7(random) };
     case "memory_offer":
       return {
         type: "memory_offer",

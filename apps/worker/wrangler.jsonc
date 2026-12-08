@@ -284,6 +284,10 @@
     "PHOTO_BOX": "on",
     // On: Vela looks at a photo going into the box and drafts questions for the adder (ADR-61).
     "PHOTO_QUESTION_AI": "on",
+    // On: Vela notices everyday needs she states, under her own yes, for her family (ADR-63); each
+    // waits for the founder's review first.
+    "CARE": "on",
+    "CARE_REVIEW": "on",
     // On: setup asks how the family talks and what never to bring up (onboarding v2).
     "TALK_SETUP": "on",
     "PERSONAL_QUESTION_DRAFTS": "off",
@@ -429,6 +433,9 @@
         "PHOTO_BOX": "on",
         // On: Vela looks at a photo going into the box and drafts questions for the adder (ADR-61).
         "PHOTO_QUESTION_AI": "on",
+        // On: staging holds test families only; each need waits for the founder's review (ADR-63).
+        "CARE": "on",
+        "CARE_REVIEW": "on",
         // On: setup asks how the family talks and what never to bring up (onboarding v2).
         "TALK_SETUP": "on",
         "PERSONAL_QUESTION_DRAFTS": "on",
@@ -585,6 +592,10 @@
         // and the photo-question suggestions (founder's approval of 4 November 2026).
         "PHOTO_BOX": "on",
         "PHOTO_QUESTION_AI": "on",
+        // Off, and pinned off, until privacy-notice v18 and consent-script v9 describe Care and the
+        // families are told (ADR-63). Review stays on when it is turned on.
+        "CARE": "off",
+        "CARE_REVIEW": "on",
         // On since privacy-notice.v16 describes "How do you and Mom talk?" (founder's approval of
         // 5 November 2026).
         "TALK_SETUP": "on",

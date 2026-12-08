@@ -37,6 +37,7 @@ export function createOffAi(): Ai {
     memoryPick: off("memory_pick"),
     storyWeave: off("story_weave"),
     photoQuestion: off("photo_question"),
+    careNeeds: off("care_needs"),
     hello: off("hello"),
     weeklyRead: off("weekly_read"),
     weeklyInsight: off("weekly_insight"),

@@ -16,6 +16,8 @@
  * | quiet_wait   | `q:<id>:w`                                |
  * | onboarding   | `o:<step>:<value>`                        |
  * | notice_read  | `n:<id>:r`                                |
+ * | care_permission | `e:<id>:y` · `e:<id>:n`                |
+ * | care_no_need | `x:<id>:d`                                |
  *
  * `<id>` is the uuid as 32 lowercase hex digits without dashes, so an id-bearing payload is 36 bytes.
  * Every payload has exactly one encoding and `decodeButton` accepts only that encoding, so a decoded
@@ -58,7 +60,11 @@ export type ButtonAction =
   /** Her "Don't keep this one" under the thanks for a story told for the family book (ADR-39). */
   | { type: "book_drop"; exchangeId: string }
   /** Her yes or no to the recipe card Vela wrote down from her answers (spec §10, ADR-41). */
-  | { type: "recipe_keep"; recipeId: string; keep: boolean };
+  | { type: "recipe_keep"; recipeId: string; keep: boolean }
+  /** Her own yes or "not now" to Vela noticing everyday needs for her family (ADR-63). */
+  | { type: "care_permission"; memberId: string; accept: boolean }
+  /** Her "No need" under her child's warm line: that need is taken back (ADR-63). */
+  | { type: "care_no_need"; needId: string };
 
 export const BUTTON_DATA_MAX_BYTES = 64;
 
@@ -153,6 +159,10 @@ export function encodeButton(action: ButtonAction): string {
       return `s:${compactId(action.exchangeId, "exchangeId")}:d`;
     case "recipe_keep":
       return `r:${compactId(action.recipeId, "recipeId")}:${action.keep ? "k" : "n"}`;
+    case "care_permission":
+      return `e:${compactId(action.memberId, "memberId")}:${action.accept ? "y" : "n"}`;
+    case "care_no_need":
+      return `x:${compactId(action.needId, "needId")}:d`;
   }
 }
 
@@ -233,6 +243,12 @@ export function decodeButton(data: string): ButtonAction | null {
       if (tail === "k") return { type: "recipe_keep", recipeId: id, keep: true };
       if (tail === "n") return { type: "recipe_keep", recipeId: id, keep: false };
       return null;
+    case "e":
+      if (tail === "y") return { type: "care_permission", memberId: id, accept: true };
+      if (tail === "n") return { type: "care_permission", memberId: id, accept: false };
+      return null;
+    case "x":
+      return tail === "d" ? { type: "care_no_need", needId: id } : null;
     case "l":
       if (tail === "y") return { type: "look_in", quietEventId: id, accept: true };
       if (tail === "n") return { type: "look_in", quietEventId: id, accept: false };

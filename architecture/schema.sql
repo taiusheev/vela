@@ -37,7 +37,7 @@ CREATE TABLE "admin_access_log" (
 	"action" text NOT NULL,
 	"what" text NOT NULL,
 	"at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "admin_access_log_action_check" CHECK ("action" in ('view', 'record_consent', 'record_contact_consent', 'add_contact', 'remove_contact', 'set_away', 'end_away', 'mark_left', 'mark_deceased', 'delete_family', 'send_weekly_read', 'create_invite', 'roster_add', 'roster_remove', 'family_approve', 'family_unapprove', 'weekly_feedback_off', 'weekly_feedback_on'))
+	CONSTRAINT "admin_access_log_action_check" CHECK ("action" in ('view', 'record_consent', 'record_contact_consent', 'add_contact', 'remove_contact', 'set_away', 'end_away', 'mark_left', 'mark_deceased', 'delete_family', 'send_weekly_read', 'create_invite', 'roster_add', 'roster_remove', 'family_approve', 'family_unapprove', 'weekly_feedback_off', 'weekly_feedback_on', 'care_approve', 'care_drop'))
 );
 
 CREATE TABLE "ai_calls" (
@@ -125,6 +125,33 @@ CREATE TABLE "book_entries" (
 	CONSTRAINT "book_entries_exchange_id_key" UNIQUE("exchange_id")
 );
 
+CREATE TABLE "care_needs" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
+	"family_id" uuid NOT NULL,
+	"member_id" uuid NOT NULL,
+	"answer_id" uuid NOT NULL,
+	"kind" text NOT NULL,
+	"quote" text,
+	"line" text,
+	"item" text,
+	"status" text NOT NULL,
+	"edited" boolean DEFAULT false NOT NULL,
+	"reviewed_at" timestamp with time zone,
+	"drop_reason" text,
+	"opened_shop" text,
+	"opened_by" uuid,
+	"passed_by" uuid,
+	"handled_by" uuid,
+	"handled_at" timestamp with time zone,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	CONSTRAINT "care_needs_answer_kind_key" UNIQUE("answer_id","kind"),
+	CONSTRAINT "care_needs_kind_check" CHECK ("kind" in ('groceries', 'meal', 'home_repair', 'ride', 'pickup', 'bill')),
+	CONSTRAINT "care_needs_status_check" CHECK ("status" in ('review', 'dropped', 'open', 'passed', 'done', 'calling', 'not_needed', 'declined')),
+	CONSTRAINT "care_needs_drop_reason_check" CHECK ("drop_reason" in ('not_a_need', 'wrong_words', 'too_sensitive', 'duplicate')),
+	CONSTRAINT "care_needs_opened_shop_check" CHECK ("opened_shop" in ('pxgo', 'momo', 'foodpanda', 'line_go'))
+);
+
 CREATE TABLE "channel_links" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"member_id" uuid NOT NULL,
@@ -159,7 +186,7 @@ CREATE TABLE "consents" (
 	"withdrawn_at" timestamp with time zone,
 	"evidence" jsonb DEFAULT '{}'::jsonb NOT NULL,
 	"subject_deleted_at" timestamp with time zone,
-	CONSTRAINT "consents_kind_check" CHECK ("kind" in ('light', 'nearby', 'privacy_notice', 'pilot', 'health_words', 'rich_memories', 'memory_keep')),
+	CONSTRAINT "consents_kind_check" CHECK ("kind" in ('light', 'nearby', 'privacy_notice', 'pilot', 'health_words', 'rich_memories', 'memory_keep', 'care_noticing')),
 	CONSTRAINT "consents_answer_check" CHECK ("answer" in ('yes', 'no')),
 	CONSTRAINT "consents_subject_ref_check" CHECK ("subject_ref" ~ '^(member|contact):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' and ("member_id" is null or "subject_ref" = ('member:' || "member_id"::text)) and ("contact_id" is null or "subject_ref" = ('contact:' || "contact_id"::text))),
 	CONSTRAINT "consents_withdrawn_at_check" CHECK ("withdrawn_at" is null or "answer" = 'yes'),
@@ -198,7 +225,7 @@ CREATE TABLE "events" (
 	"surface" text,
 	"local_time" time,
 	"props" jsonb DEFAULT '{}'::jsonb NOT NULL,
-	CONSTRAINT "events_name_check" CHECK ("name" in ('family_created', 'member_joined', 'account_linked', 'invite_accepted', 'invite_created', 'consent_given', 'consent_declined', 'stop_said', 'start_said', 'member_left', 'member_left_group', 'member_marked_deceased', 'message_unsent', 'family_deletion_requested', 'device_set_up', 'device_removed', 'ask_composed', 'ask_withdrawn', 'exchange_prepared', 'arrival_delivered', 'arrival_delivery_failed', 'arrival_seen', 'answer_recorded', 'reply_posted', 'readback_delivered', 'readback_played', 'repeat_sent', 'turn_prompt_sent', 'quiet_notice_sent', 'quiet_notice_resolved', 'ask_to_check_sent', 'away_set', 'away_ended', 'flag_raised', 'nearby_contact_added', 'nearby_contact_removed', 'weekly_read_drafted', 'weekly_read_sent', 'weekly_read_opened', 'story_saved', 'trial_started', 'plan_started', 'plan_lapsed', 'scheduler_missed', 'scheduler_tick', 'gateway_dropped', 'retention_deleted', 'admin_page_opened'))
+	CONSTRAINT "events_name_check" CHECK ("name" in ('family_created', 'member_joined', 'account_linked', 'invite_accepted', 'invite_created', 'consent_given', 'consent_declined', 'stop_said', 'start_said', 'member_left', 'member_left_group', 'member_marked_deceased', 'message_unsent', 'family_deletion_requested', 'device_set_up', 'device_removed', 'ask_composed', 'ask_withdrawn', 'exchange_prepared', 'arrival_delivered', 'arrival_delivery_failed', 'arrival_seen', 'answer_recorded', 'reply_posted', 'readback_delivered', 'readback_played', 'repeat_sent', 'turn_prompt_sent', 'quiet_notice_sent', 'quiet_notice_resolved', 'ask_to_check_sent', 'away_set', 'away_ended', 'flag_raised', 'nearby_contact_added', 'nearby_contact_removed', 'weekly_read_drafted', 'weekly_read_sent', 'weekly_read_opened', 'story_saved', 'care_need_noticed', 'care_need_reviewed', 'care_need_action', 'trial_started', 'plan_started', 'plan_lapsed', 'scheduler_missed', 'scheduler_tick', 'gateway_dropped', 'retention_deleted', 'admin_page_opened'))
 );
 
 CREATE TABLE "exchanges" (
@@ -353,6 +380,8 @@ CREATE TABLE "members" (
 	"light_on" boolean DEFAULT false NOT NULL,
 	"weekly_feedback" boolean DEFAULT true NOT NULL,
 	"light_consented_at" timestamp with time zone,
+	"care_asked_at" timestamp with time zone,
+	"care_asked_by" uuid,
 	"light_consent_text" text,
 	"light_starts_on" date,
 	"wake_time" time,
@@ -925,6 +954,12 @@ ALTER TABLE "book_entries" ADD CONSTRAINT "book_entries_member_id_members_id_fk"
 ALTER TABLE "book_entries" ADD CONSTRAINT "book_entries_exchange_id_exchanges_id_fk" FOREIGN KEY ("exchange_id") REFERENCES "public"."exchanges"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "book_entries" ADD CONSTRAINT "book_entries_kept_by_members_id_fk" FOREIGN KEY ("kept_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
 ALTER TABLE "book_entries" ADD CONSTRAINT "book_entries_removed_by_members_id_fk" FOREIGN KEY ("removed_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "care_needs" ADD CONSTRAINT "care_needs_family_id_families_id_fk" FOREIGN KEY ("family_id") REFERENCES "public"."families"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "care_needs" ADD CONSTRAINT "care_needs_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "care_needs" ADD CONSTRAINT "care_needs_answer_id_answers_id_fk" FOREIGN KEY ("answer_id") REFERENCES "public"."answers"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "care_needs" ADD CONSTRAINT "care_needs_opened_by_members_id_fk" FOREIGN KEY ("opened_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "care_needs" ADD CONSTRAINT "care_needs_passed_by_members_id_fk" FOREIGN KEY ("passed_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "care_needs" ADD CONSTRAINT "care_needs_handled_by_members_id_fk" FOREIGN KEY ("handled_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
 ALTER TABLE "channel_links" ADD CONSTRAINT "channel_links_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "chips" ADD CONSTRAINT "chips_exchange_id_exchanges_id_fk" FOREIGN KEY ("exchange_id") REFERENCES "public"."exchanges"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "consents" ADD CONSTRAINT "consents_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
@@ -949,6 +984,7 @@ ALTER TABLE "media" ADD CONSTRAINT "media_family_id_families_id_fk" FOREIGN KEY 
 ALTER TABLE "media" ADD CONSTRAINT "media_uploaded_by_members_id_fk" FOREIGN KEY ("uploaded_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
 ALTER TABLE "members" ADD CONSTRAINT "members_family_id_families_id_fk" FOREIGN KEY ("family_id") REFERENCES "public"."families"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "members" ADD CONSTRAINT "members_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "members" ADD CONSTRAINT "members_care_asked_by_members_id_fk" FOREIGN KEY ("care_asked_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
 ALTER TABLE "members" ADD CONSTRAINT "members_suggestions_signed_by_members_id_fk" FOREIGN KEY ("suggestions_signed_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
 ALTER TABLE "memory_candidates" ADD CONSTRAINT "memory_candidates_family_id_families_id_fk" FOREIGN KEY ("family_id") REFERENCES "public"."families"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "memory_candidates" ADD CONSTRAINT "memory_candidates_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
@@ -1047,6 +1083,10 @@ CREATE INDEX "answers_member_recent_idx" ON "answers" USING btree ("member_id","
 CREATE INDEX "api_request_receipts_expiry_idx" ON "api_request_receipts" USING btree ("expires_at");
 CREATE INDEX "away_active_idx" ON "away_periods" USING btree ("member_id") WHERE "ended_at" is null;
 CREATE INDEX "book_entries_family_idx" ON "book_entries" USING btree ("family_id","kept_at");
+CREATE INDEX "care_needs_family_idx" ON "care_needs" USING btree ("family_id","created_at");
+CREATE INDEX "care_needs_member_idx" ON "care_needs" USING btree ("member_id");
+CREATE INDEX "care_needs_status_idx" ON "care_needs" USING btree ("status","created_at");
+CREATE INDEX "care_needs_expiry_idx" ON "care_needs" USING btree ("expires_at");
 CREATE INDEX "channel_links_member_idx" ON "channel_links" USING btree ("member_id");
 CREATE INDEX "consents_subject_ref_idx" ON "consents" USING btree ("subject_ref");
 CREATE INDEX "consents_member_latest_idx" ON "consents" USING btree ("member_id","kind","given_at","id");

@@ -77,6 +77,9 @@ export const OPENAI_MODEL_FOR: Record<AiCallName, OpenAiModel> = {
   story_weave: "gpt-6-luna",
   // It looks at the photo: GPT-6.1 Terra reads images and writes Chinese best of the routed models.
   photo_question: "gpt-6.1-terra",
+  // Her Chinese decides whether a need is stated or only hinted: the model that passed the most
+  // Chinese cases (PR #252), as for photo questions.
+  care_needs: "gpt-6.1-terra",
 };
 
 /** GPT-5.6 and GPT-6 dropped `minimal`; `none` is the lowest, and the Sol models of GPT-6 lack it. */
@@ -96,6 +99,7 @@ export const OPENAI_EFFORT_FOR: Record<AiCallName, OpenAiReasoningEffort> = {
   memory_pick: "low",
   story_weave: "low",
   photo_question: "low",
+  care_needs: "low",
 };
 
 const WITHOUT_NONE: ReadonlySet<OpenAiModel> = new Set(["gpt-6.1-sol"]);
@@ -277,6 +281,7 @@ export function createOpenAiAi(options: OpenAiOptions): Ai {
     memoryPick: (input) => invoke(client, { call: "memory_pick" }, input),
     storyWeave: (input) => invoke(client, { call: "story_weave" }, input),
     photoQuestion: (input) => invoke(client, { call: "photo_question" }, input),
+    careNeeds: (input) => invoke(client, { call: "care_needs" }, input),
     weeklyInsight: (input) => invoke(client, { call: "weekly_insight" }, input),
   };
 }

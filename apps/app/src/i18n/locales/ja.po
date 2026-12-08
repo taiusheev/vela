@@ -212,6 +212,18 @@ msgstr ""
 msgid "{later} answered later"
 msgstr ""
 
+#: src/components/care.tsx
+msgid "{line}: {who} is calling {name} · {day}"
+msgstr ""
+
+#: src/components/care.tsx
+msgid "{line}: {who} took care of it · {day}"
+msgstr ""
+
+#: src/components/care.tsx
+msgid "{line}: not needed · {day}"
+msgstr ""
+
 #: src/components/telegram-family-link.tsx
 msgid "{messenger} confirmed"
 msgstr ""
@@ -333,6 +345,10 @@ msgstr ""
 msgid "{name} last answered yesterday at 8:41."
 msgstr ""
 
+#: src/components/care.tsx
+msgid "{name} mentioned · {day}"
+msgstr ""
+
 #: src/components/first-memories.tsx
 msgid "{name} needs no app, only their usual chat."
 msgstr ""
@@ -353,6 +369,10 @@ msgstr ""
 msgid "{name} said no"
 msgstr ""
 
+#: src/components/care.tsx
+msgid "{name} said there was no need · {day}"
+msgstr ""
+
 #: src/components/first-days.tsx
 #: src/components/first-memories.tsx
 #: src/data/family.ts
@@ -367,6 +387,10 @@ msgstr ""
 
 #: src/components/quiet-notice.tsx
 msgid "{name} will look in."
+msgstr ""
+
+#: src/components/care.tsx
+msgid "{name} will read: {thanks}"
 msgstr ""
 
 #: src/components/reminders.tsx
@@ -485,6 +509,10 @@ msgstr ""
 
 #: app/morning-settings.tsx
 msgid "{otherSigner} has this on now, so Vela’s question goes in their name. Choosing your name here uses yours instead."
+msgstr ""
+
+#: src/components/care.tsx
+msgid "{passer} said a sibling will take care of it."
 msgstr ""
 
 #: src/components/family-book.tsx
@@ -736,6 +764,10 @@ msgstr ""
 
 #: src/components/find-your-way.tsx
 msgid "A short letter about {name}'s week, every Sunday."
+msgstr ""
+
+#: src/components/care.tsx
+msgid "A sibling will"
 msgstr ""
 
 #: src/components/onboarding/questions.tsx
@@ -1024,6 +1056,10 @@ msgstr ""
 #: src/components/reminders.tsx
 #: src/components/today-glance.tsx
 msgid "Ask {name}"
+msgstr ""
+
+#: src/components/care.tsx
+msgid "Ask {name} first"
 msgstr ""
 
 #: src/components/calling-number-editor.tsx
@@ -1472,6 +1508,7 @@ msgstr ""
 #: src/components/onboarding/questions.tsx
 #: src/data/onboarding.ts
 #: src/data/today.ts
+#: src/data/useCare.ts
 msgid "Dad"
 msgstr ""
 
@@ -1556,6 +1593,10 @@ msgstr ""
 
 #: src/components/reminders.tsx
 msgid "Done"
+msgstr ""
+
+#: src/components/care.tsx
+msgid "Done, tell {name}"
 msgstr ""
 
 #: src/components/first-days.tsx
@@ -1693,6 +1734,10 @@ msgstr ""
 
 #: app/personal-question.tsx
 msgid "Everyday conversation"
+msgstr ""
+
+#: src/components/care.tsx
+msgid "Everyday needs"
 msgstr ""
 
 #: src/components/today-glance.tsx
@@ -2151,6 +2196,10 @@ msgstr ""
 
 #: app/weekly-support-preview.tsx
 msgid "I'd love to see the flowers. Would you like to show me on a call this week?"
+msgstr ""
+
+#: src/components/care.tsx
+msgid "I'll call {name}"
 msgstr ""
 
 #: src/data/chat.ts
@@ -2772,6 +2821,7 @@ msgstr ""
 #: src/data/memories.ts
 #: src/data/onboarding.ts
 #: src/data/today.ts
+#: src/data/useCare.ts
 #: src/data/useReminders.ts
 #: src/data/weekly.ts
 #: src/device/useParent.ts
@@ -2784,6 +2834,10 @@ msgstr ""
 
 #: src/components/onboarding/questions.tsx
 msgid "Mom, Mẹ, 媽…"
+msgstr ""
+
+#: src/data/useCare.ts
+msgid "Mom, the rice is on its way. — Anna"
 msgstr ""
 
 #: app/(tabs)/exchanges.tsx
@@ -2883,6 +2937,10 @@ msgstr ""
 
 #: src/data/family.ts
 msgid "Nearby: {names}"
+msgstr ""
+
+#: src/data/useCare.ts
+msgid "Needs rice"
 msgstr ""
 
 #. who a nearby contact is to her
@@ -3018,6 +3076,10 @@ msgstr ""
 
 #: src/components/keepsake.tsx
 msgid "Not kept yet"
+msgstr ""
+
+#: src/components/care.tsx
+msgid "Not needed"
 msgstr ""
 
 #: app/ask.tsx
@@ -3264,6 +3326,10 @@ msgstr ""
 msgid "Open {messenger} again"
 msgstr ""
 
+#: src/components/care.tsx
+msgid "Open foodpanda"
+msgstr ""
+
 #: src/components/keepsake.tsx
 msgid "Open in the chat"
 msgstr ""
@@ -3272,12 +3338,24 @@ msgstr ""
 msgid "Open LINE"
 msgstr ""
 
+#: src/components/care.tsx
+msgid "Open LINE GO"
+msgstr ""
+
+#: src/components/care.tsx
+msgid "Open momo"
+msgstr ""
+
 #: src/components/telegram-family-link.tsx
 msgid "Open my family"
 msgstr ""
 
 #: src/components/private-report-entry.tsx
 msgid "Open private report example"
+msgstr ""
+
+#: src/components/care.tsx
+msgid "Open PX Go"
 msgstr ""
 
 #: app/(tabs)/you.tsx
@@ -3345,6 +3423,10 @@ msgstr ""
 
 #: src/components/photo-box.tsx
 msgid "Opens the photo to change or take it out"
+msgstr ""
+
+#: src/components/care.tsx
+msgid "Opens the shop on your phone. You order and pay there."
 msgstr ""
 
 #: src/components/vote-options.tsx
@@ -4298,6 +4380,10 @@ msgstr ""
 msgid "Some space for now"
 msgstr ""
 
+#: src/components/care.tsx
+msgid "Someone"
+msgstr ""
+
 #. who the light is for
 #: src/data/onboarding.ts
 msgid "Someone else"
@@ -4469,6 +4555,10 @@ msgstr ""
 msgid "Take this photo out? It is deleted within a day, and Vela won't send it."
 msgstr ""
 
+#: src/components/care.tsx
+msgid "Taken care of"
+msgstr ""
+
 #: app/kept-light.tsx
 #: src/components/chat/chat-link.tsx
 #: src/components/today-glance.tsx
@@ -4574,6 +4664,7 @@ msgstr ""
 
 #: app/(tabs)/you.tsx
 #: app/vela-light.tsx
+#: src/components/care.tsx
 #: src/components/set-up-phone.tsx
 #: src/data/useFamily.ts
 #: src/data/useNearby.ts
@@ -4879,6 +4970,10 @@ msgstr ""
 
 #: app/weekly-report.tsx
 msgid "The report could not be reached. Reload to check current access."
+msgstr ""
+
+#: src/data/useCare.ts
+msgid "The rice is almost gone, I'll get some when it stops raining."
 msgstr ""
 
 #: src/components/onboarding/questions.tsx
@@ -5438,8 +5533,16 @@ msgstr ""
 msgid "Vela {version} · update {update}"
 msgstr ""
 
+#: src/components/care.tsx
+msgid "Vela asked {name} about noticing everyday needs. Nothing is noticed until {name} says yes."
+msgstr ""
+
 #: src/components/photo-box.tsx
 msgid "Vela asks for the story behind it."
+msgstr ""
+
+#: src/components/care.tsx
+msgid "Vela asks in {name}'s own chat. Nothing is noticed until {name} says yes."
 msgstr ""
 
 #: src/components/onboarding/questions.tsx
@@ -5820,6 +5923,10 @@ msgstr ""
 msgid "What’s your first question for {name}?"
 msgstr ""
 
+#: src/components/care.tsx
+msgid "When {name} mentions an everyday need, like rice running low or a ride to the market, Vela can show it here so one of you takes care of it. Only family sees it."
+msgstr ""
+
 #: app/parent-photos.tsx
 msgid "When {only}’s light comes on, you see their face in the window."
 msgstr ""
@@ -6056,6 +6163,7 @@ msgstr ""
 #: src/components/chat/chat-bubble.tsx
 #: src/components/chat/chat-link.tsx
 #: src/data/family.ts
+#: src/data/useCare.ts
 #: src/data/useFamily.ts
 msgid "You"
 msgstr ""
@@ -6122,6 +6230,10 @@ msgstr ""
 
 #: src/components/family-book.tsx
 msgid "You need"
+msgstr ""
+
+#: src/components/care.tsx
+msgid "You order and pay in the shop. Vela never sees it."
 msgstr ""
 
 #: app/personal-question.tsx

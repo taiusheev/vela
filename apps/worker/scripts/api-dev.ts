@@ -32,9 +32,11 @@
 import { serve } from "@hono/node-server";
 import { connectDatabase } from "@vela/db";
 import {
+  actOnCareNeed,
   addApiNearby,
   addToApiPhotoBox,
   askApiToLookIn,
+  askCareConsent,
   authorizeFamilyAccess,
   changeApiPhotoBoxPhoto,
   composeApiAsk,
@@ -51,6 +53,7 @@ import {
   leaveApiFamily,
   listApiWeeklyReads,
   loadApiBook,
+  loadApiCare,
   loadApiExchange,
   loadApiExchanges,
   loadApiFamily,
@@ -212,6 +215,7 @@ const app = createApiApp({
     loadApiFamily,
     loadApiBook,
     loadApiReminders,
+    loadApiCare,
     loadApiPhotoBox,
     loadApiExchange,
     loadApiPlannedQuestions,
@@ -262,6 +266,8 @@ const app = createApiApp({
             dismissApiSuggestion,
             createApiReminder,
             finishApiReminder,
+            askCareConsent,
+            actOnCareNeed,
             addToApiPhotoBox,
             changeApiPhotoBoxPhoto,
             removeFromApiPhotoBox,

@@ -154,6 +154,9 @@ export {
 } from "./api-weekly-read.ts";
 export { editApiAsk, WithdrawTooLateError, withdrawApiAsk } from "./api-withdraw.ts";
 export { type ApiBookEntry, loadApiBook, removeApiBookEntry } from "./book.ts";
+export * from "./care.ts";
+export * from "./care-numbers.ts";
+export * from "./care-shops.ts";
 export {
   claimDeadLetterReplays,
   DEAD_LETTER_RETENTION_DAYS,
