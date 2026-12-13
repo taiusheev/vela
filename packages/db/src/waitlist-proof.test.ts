@@ -35,8 +35,8 @@ async function remaining() {
 
 describe("protected public waitlist proof", () => {
   it("proves both languages and duplicate saving through HTTP, removes only its generated rows", async () => {
-    await proveWaitlist(ports, "public-domain", NONCE);
-    expect(submitted).toEqual(Array(4).fill("https://vela-light.com"));
+    await proveWaitlist(ports, "production-worker", NONCE);
+    expect(submitted).toEqual(Array(4).fill("https://vela.vela-light.workers.dev"));
     expect(await remaining()).toEqual([{ email: "unrelated@example.invalid" }]);
   });
 
@@ -51,7 +51,7 @@ describe("protected public waitlist proof", () => {
       await db.query("insert into waitlist_signups values ($1, 'wrong')", [email]);
       return true;
     };
-    await expect(proveWaitlist(ports, "public-domain", NONCE)).rejects.toThrow("not saved");
+    await expect(proveWaitlist(ports, "production-worker", NONCE)).rejects.toThrow("not saved");
     expect(await remaining()).toEqual([{ email: "unrelated@example.invalid" }]);
   });
 
@@ -60,25 +60,37 @@ describe("protected public waitlist proof", () => {
       await db.query("insert into waitlist_signups values ($1, $2)", [email, language]);
       throw new Error("synthetic network failure");
     };
-    await expect(proveWaitlist(ports, "public-domain", NONCE)).rejects.toThrow("network failure");
+    await expect(proveWaitlist(ports, "production-worker", NONCE)).rejects.toThrow(
+      "network failure",
+    );
     expect(await remaining()).toEqual([{ email: "unrelated@example.invalid" }]);
   });
 
   it("refuses an existing synthetic marker without submitting or deleting it", async () => {
     const email = `vela-public-proof-${NONCE}-en@example.invalid`;
     await db.query("insert into waitlist_signups values ($1, 'en')", [email]);
-    await expect(proveWaitlist(ports, "public-domain", NONCE)).rejects.toThrow("already exists");
+    await expect(proveWaitlist(ports, "production-worker", NONCE)).rejects.toThrow(
+      "already exists",
+    );
     expect(submitted).toEqual([]);
     expect((await remaining()).map((row) => row.email)).toContain(email);
   });
 
   it("cannot accept a supplied email or an arbitrary network destination", async () => {
-    await expect(proveWaitlist(ports, "public-domain", "person@example.invalid")).rejects.toThrow(
+    await expect(
+      proveWaitlist(ports, "production-worker", "person@example.invalid"),
+    ).rejects.toThrow("invalid");
+    await expect(proveWaitlist(ports, "foreign" as "production-worker", NONCE)).rejects.toThrow(
       "invalid",
     );
-    await expect(proveWaitlist(ports, "foreign" as "public-domain", NONCE)).rejects.toThrow(
-      "invalid",
-    );
+    expect(submitted).toEqual([]);
+  });
+
+  // Since 13 December 2026 vela-light.com is the US website, which has no waitlist of this kind.
+  it("never sends its proof to vela-light.com, which the old website no longer serves", async () => {
+    await expect(
+      proveWaitlist(ports, "public-domain" as "production-worker", NONCE),
+    ).rejects.toThrow("invalid");
     expect(submitted).toEqual([]);
   });
 
@@ -86,6 +98,8 @@ describe("protected public waitlist proof", () => {
     const actualQuery = ports.query;
     ports.query = (sql, values) =>
       sql.startsWith("delete") ? Promise.resolve({ rows: [] }) : actualQuery(sql, values);
-    await expect(proveWaitlist(ports, "public-domain", NONCE)).rejects.toThrow("cleanup failed");
+    await expect(proveWaitlist(ports, "production-worker", NONCE)).rejects.toThrow(
+      "cleanup failed",
+    );
   });
 });

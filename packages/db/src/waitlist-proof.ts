@@ -1,7 +1,10 @@
-/** Content-free proof of the public form against its intended database. Synthetic addresses only. */
+/**
+ * Content-free proof of the public form against its intended database. Synthetic addresses only.
+ * The form lives on the production Worker's own address. Its old "public-domain" target,
+ * vela-light.com, has been the US website since 13 December 2026 and is refused.
+ */
 export const WAITLIST_PROOF_ORIGINS = {
   "production-worker": "https://vela.vela-light.workers.dev",
-  "public-domain": "https://vela-light.com",
 } as const;
 
 type Result = { rows: Record<string, unknown>[] };
@@ -15,10 +18,7 @@ export async function proveWaitlist(
   target: keyof typeof WAITLIST_PROOF_ORIGINS,
   nonce: string,
 ): Promise<void> {
-  if (
-    !/^[a-f0-9]{32}$/.test(nonce) ||
-    (target !== "public-domain" && target !== "production-worker")
-  ) {
+  if (!/^[a-f0-9]{32}$/.test(nonce) || target !== "production-worker") {
     throw new Error("invalid proof parameters");
   }
   const origin = WAITLIST_PROOF_ORIGINS[target];

@@ -5,7 +5,7 @@ import { noticeUrl, SUPPORT_EMAIL } from "../api/support.ts";
 import { space } from "../theme/tokens.ts";
 import { SecondaryButton, Words } from "./ui.tsx";
 
-/** English pilot links use the API origin, independent of the marketing-domain bridge. */
+/** Terms, security and data-rights links, opened where noticeUrl points (see PUBLIC_SITE_ORIGIN). */
 export function LegalLinks() {
   const { t } = useLingui();
   const [failed, setFailed] = useState(false);

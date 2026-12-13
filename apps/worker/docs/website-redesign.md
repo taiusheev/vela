@@ -1,5 +1,7 @@
 # Approved Vela website
 
+> Since 13 December 2026 this website is not on `vela-light.com`, which is now the US website ([`infra/README.md`](../../../infra/README.md), below the Environments table). Its pages are served only on the pilot Worker's workers.dev addresses. The notes below are kept as written.
+
 ## 22 October: approved Afterglow implementation
 
 Release follow-up: the founder requested copyright and public deployment. Homepage and supporting website footers now show the current UTC year, Vela, and localized all-rights-reserved wording. Auxiliary navigation targets the new `why`/`how` sections rather than removed legacy anchors. Regression tests cover copyright on both homepage languages, website privacy, precision, and generated legal pages. Public publication uses the existing domain bridge from `vela-light.com` to staging; no production backend tag or activation is part of this website release.

@@ -1,9 +1,16 @@
 /**
- * The public website's own address (launch gate 14). `SITE_HOST` (for example "vela-light.com")
- * names the custom domain the site answers on. That address serves the website and nothing else:
- * the webhooks, the media LINE fetches, her phone's routes and the API stay on the Worker's
- * workers.dev address, so a public domain adds no way in to them. `www.` sends a visitor to the
- * bare domain. Only the site's own address is indexed; every other address keeps search engines out.
+ * The public website's own address (launch gate 14). `SITE_HOST` names a custom domain the site
+ * would answer on. That address would serve the website and nothing else: the webhooks, the media
+ * LINE fetches, her phone's routes and the API stay on the Worker's workers.dev address, so a public
+ * domain adds no way in to them. `www.` sends a visitor to the bare domain. Only the site's own
+ * address is indexed; every other address keeps search engines out.
+ *
+ * No such domain reaches this Worker today. Staging and production still set `SITE_HOST` to
+ * "vela-light.com", but since 13 December 2026 that address is the US website, another Worker in the
+ * founder's own Cloudflare account, and the bridge that once sent it here is retired. The value now
+ * only decides which address the old pages name as their own (canonical links, sitemap, robots.txt,
+ * security.txt) and which other Origins their form accepts. Changing it changes what search engines
+ * are told, so it is a decision of its own.
  */
 
 import { SITE_LANGS, SITE_PATHS, SUPPORT_EMAIL, WAITLIST_PATH } from "./site.ts";

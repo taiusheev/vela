@@ -30,7 +30,7 @@ Steps are ordered within each workstream. "F" marks a step that needs the founde
 | # | Step | Done when | Needs | Status |
 |---|---|---|---|---|
 | 1.1 | Production preflight command | `pnpm --filter @vela/worker preflight -- --env production`, or the manual `preflight` workflow: placeholders, the Workers' own config readers on real secret names, queues, Hyperdrive, bucket lifecycle; PASS or what is missing, no values printed (migrations are applied by the deploy job) | — | Done: staging passes 18/18 |
-| 1.2 | Domain to the Vela Cloudflare account | vela-light.com in the Workers account; routes, Full-strict SSL, HSTS, DNSSEC | F (17 Oct) | Waiting |
+| 1.2 | Domain to the Vela Cloudflare account | Dropped 13 Dec 2026: vela-light.com is the US website, a Worker in the founder's personal account, which keeps the domain. Moving the domain would take that site offline | — | Dropped |
 | 1.3 | Clerk production instance on the domain | `sk_live_` on production; webhook signed; `user.deleted` proven | F | — |
 | 1.4 | Production secrets and storage | content key, OpenAI key, Telegram/LINE secrets, R2 bucket with 32-day lifecycle on asks/replies/device | F (keys at hidden prompts) | — |
 | 1.5 | First tagged release `v0.1.0` | tag from main, CI green on that commit, migrations, both Workers, smoke | F (approval) | — |
@@ -121,7 +121,7 @@ Steps are ordered within each workstream. "F" marks a step that needs the founde
 
 | When | What | Cost |
 |---|---|---|
-| 17 Oct | Move vela-light.com to the Vela Cloudflare account | — |
+| Dropped (13 Dec) | Move vela-light.com to the Vela Cloudflare account: not needed, it stays in the personal account as the US website (step 1.2) | — |
 | Before production | Clerk production keys, production secrets at hidden prompts, approve `v0.1.0` | — |
 | Before production | Uptime monitor account; Cloudflare token with log read | free |
 | Production restore | Neon history retention decision | free or paid plan |

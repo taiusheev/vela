@@ -3,12 +3,14 @@ name: waitlist-proof
 on:
   workflow_dispatch:
     inputs:
+      # The form lives on the production Worker's own address only. vela-light.com has been the US
+      # website since 13 December 2026, so the old "public-domain" target is gone.
       target:
-        description: Test the deployed production Worker first, then the public domain after cutover
+        description: The deployed production Worker, the only address the old website's form is on
         type: choice
-        options: [production-worker, public-domain]
+        options: [production-worker]
         required: true
-        default: public-domain
+        default: production-worker
 
 permissions:
   contents: read
