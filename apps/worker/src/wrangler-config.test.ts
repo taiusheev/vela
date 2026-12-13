@@ -168,19 +168,18 @@ describe("the two Workers' configurations", () => {
 
   // Each deployed Worker answers on its workers.dev address, with no route and no preview URL,
   // because every hostname a Worker answers on is one more to reason about (Access on the admin
-  // Worker would cover a preview URL too). The one exception is the public website's domain on
-  // pilot Workers, where src/site-host.ts answers only the website's paths. Staging retains the
-  // current bridge's Origin permission until the protected production deploy and bridge cutover;
-  // removing it first would make the live waitlist reject every browser submission.
+  // Worker would cover a preview URL too). Pilot Workers keep SITE_HOST = vela-light.com, which
+  // only names the address the old website's pages call their own (src/site-host.ts): since 13
+  // December 2026 that domain is the US website, a Worker in the founder's own account.
   it.each(DEPLOYED)(
-    "serve %s on workers.dev only, allowing the website during the staged bridge cutover",
+    "serve %s on workers.dev only, the pilot still naming vela-light.com as its site host",
     (environment) => {
       for (const worker of ["pilot", "admin"] as const) {
         const config = configOf(worker, environment);
         expect(config.workersDev, worker).toBe(true);
         expect(config.previewUrls, worker).toBe(false);
-        // The website's domain is in another Cloudflare account (the founder's own), so no Worker
-        // here can declare it; it reaches the pilot through a proxy there (site-host.ts).
+        // vela-light.com is in another Cloudflare account (the founder's own), so no Worker here
+        // can declare it, and nothing there sends it here any more.
         expect(config.routes ?? [], worker).toEqual([]);
         const site = worker === "pilot" ? "vela-light.com" : null;
         expect(config.vars.SITE_HOST ?? null, worker).toBe(site);

@@ -12,7 +12,8 @@ import { space } from "../src/theme/tokens.ts";
 
 /**
  * Privacy, terms and security, opened from one row in Settings: the four public pages a family may
- * want to read, each opening on vela-light.com. Settings itself stays short.
+ * want to read, each opening where noticeUrl points (for the real Vela that is vela-light.com, the
+ * US website since 13 December 2026: see PUBLIC_SITE_ORIGIN). Settings itself stays short.
  */
 export default function LegalScreen() {
   const { t } = useLingui();

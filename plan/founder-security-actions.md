@@ -65,4 +65,4 @@ The [legal memo](materials/pilot/legal-memo.md) lists 16 questions for a Taiwane
 
 ## Nothing to do now
 
-- **The website bridge** (vela-light.com). Its new version, with the sign-up limit, goes live as one step of the production release in [`infra/runbooks/release.md`](../infra/runbooks/release.md), step 8. Do not publish it separately: it points at production, which is not live yet.
+- **The old website bridge** (`vela-website`, in your personal Cloudflare account). Retired on 13 December 2026, when vela-light.com became the US website. Leave it with no address and never publish it again: publishing it would take vela-light.com back from the US site.

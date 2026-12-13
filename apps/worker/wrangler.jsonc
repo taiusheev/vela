@@ -396,8 +396,9 @@
       ],
       "vars": {
         "ENVIRONMENT": "staging",
-        // Keep accepting the existing bridge until production is deployed and its target moved.
-        // Remove only after a public signup is verified in production's protected waitlist.
+        // vela-light.com has been the US website since 13 December 2026 (another Worker, in the
+        // founder's own account), so no request on it reaches this Worker; src/site-host.ts says
+        // what the value still decides. The bridge that once sent it here is retired.
         "SITE_HOST": "vela-light.com",
         "TELEGRAM_BOT_USERNAME": "VelaLightstagingbot",
         // The admin Worker's origin: links in the founder's admin messages open it.
@@ -544,8 +545,9 @@
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        // The public website's own address: indexed, website-only, www. redirected (site-host.ts).
-        // Its waitlist then shares production's database with the protected production admin page.
+        // Not this Worker's address: vela-light.com has been the US website since 13 December 2026
+        // (another Worker, in the founder's own account). The value only names the address the old
+        // pages call their own and the form Origins they accept (src/site-host.ts).
         "SITE_HOST": "vela-light.com",
         "TELEGRAM_BOT_USERNAME": "VelaLightbot",
         "PUBLIC_BASE_URL": "https://vela-admin.vela-light.workers.dev",

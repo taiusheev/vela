@@ -10,7 +10,7 @@ try {
   if (
     process.env.GITHUB_ACTIONS !== "true" ||
     process.env.VELA_DATABASE_ENVIRONMENT !== "production" ||
-    (target !== "public-domain" && target !== "production-worker")
+    target !== "production-worker"
   ) {
     throw new Error("protected production workflow required");
   }
@@ -34,7 +34,7 @@ try {
       submit: async (origin, email, language) => {
         if (
           !Object.values(WAITLIST_PROOF_ORIGINS).includes(
-            origin as (typeof WAITLIST_PROOF_ORIGINS)["public-domain"],
+            origin as (typeof WAITLIST_PROOF_ORIGINS)["production-worker"],
           )
         ) {
           return false;
