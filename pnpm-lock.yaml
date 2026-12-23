@@ -216,8 +216,8 @@ catalogs:
       specifier: 0.45.2
       version: 0.45.2
     hono:
-      specifier: 4.13.13
-      version: 4.13.13
+      specifier: 4.13.26
+      version: 4.13.26
     jose:
       specifier: 6.2.12
       version: 6.2.12
@@ -462,7 +462,7 @@ importers:
         version: 0.45.2(@cloudflare/workers-types@5.20260911.1)(@electric-sql/pglite@0.5.8)(@types/pg@8.23.1)(pg@8.23.0)
       hono:
         specifier: 'catalog:'
-        version: 4.13.13
+        version: 4.13.26
       jose:
         specifier: 'catalog:'
         version: 6.2.12
@@ -478,7 +478,7 @@ importers:
         version: 5.20260911.1
       '@hono/node-server':
         specifier: ^2.1.6
-        version: 2.1.6(hono@4.13.13)
+        version: 2.1.6(hono@4.13.26)
       '@types/pg':
         specifier: 'catalog:'
         version: 8.23.1
@@ -4037,6 +4037,7 @@ packages:
 
   fontfaceobserver@2.3.0:
     resolution: {integrity: sha512-6FPvD/IVyT4ZlNe7Wcn5Fb/4ChigpucKYSvD6a+0iMoLn2inpo711eyIcKjmDtE5XNcgAkSH9uN/nfAeZzHEfg==}
+    deprecated: No longer maintained. All modern browsers support the CSS Font Loading API (document.fonts and FontFace); use that instead.
 
   fresh@0.5.2:
     resolution: {integrity: sha512-zJ2mQYM18rEFOudeV4GShTGIQ7RbzA7ozbU9I/XBpm7kqgMywgmylMwXHxZJmkVoYkna9d2pVXVXPdYTP9ej8Q==}
@@ -4116,8 +4117,8 @@ packages:
   hermes-parser@0.36.1:
     resolution: {integrity: sha512-GApNk4zLHi2UWoWZZkx7LNCOSzLSc5lB55pZ/PhK7ycFeg7u5LcF88p/WbpIi1XUDtE0MpHE3uRR3u3KB7TjSQ==}
 
-  hono@4.13.13:
-    resolution: {integrity: sha512-CQ46U0ZkAGmbT/4UxdzzGJpacP2IeKgY4a5/tOI9AABbpOMfK739wfDXmv1usCk+3RkKj1hQy4/fjhiwa2xlrA==}
+  hono@4.13.26:
+    resolution: {integrity: sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ==}
     engines: {node: '>=16.9.0'}
 
   hosted-git-info@7.0.2:
@@ -7076,9 +7077,9 @@ snapshots:
       chalk: 4.1.2
       js-yaml: 4.3.2
 
-  '@hono/node-server@2.1.6(hono@4.13.13)':
+  '@hono/node-server@2.1.6(hono@4.13.26)':
     dependencies:
-      hono: 4.13.13
+      hono: 4.13.26
 
   '@img/colour@1.1.0': {}
 
@@ -9119,7 +9120,7 @@ snapshots:
     dependencies:
       hermes-estree: 0.36.1
 
-  hono@4.13.13: {}
+  hono@4.13.26: {}
 
   hosted-git-info@7.0.2:
     dependencies:
